@@ -284,7 +284,7 @@ $('libraryBtn').onclick=()=>{library();show('library')};['filterCat','filterLeve
 (()=>{
 const el=id=>document.getElementById(id), main=document.querySelector('main'), header=main.querySelector('header');
 const titles=['Heritage Bingo','Heritage Puzzle','Beat the Traffic','Save George Town'];
-const desc=['Line up three heritage stamps.','Piece together a photo. Flip it to see another side.','Dispatch rides across three busy streets.','Keep the neighbourhood liveable.'];
+const desc=['Line up three heritage stamps.','Piece together a photo. Flip it to see another side.','Dispatch rides across three busy streets.','Spot six irresponsible acts in 40 seconds.'];
 const key='penang.arcade.v1', medals=['BINGO','PUZZLE','TRANSIT','CITY'];
 let stamps=[],timer,game,stored=true;
 try{stamps=JSON.parse(localStorage.getItem(key)||'[]').filter(n=>titles[n]!==undefined)}catch{stored=false}
@@ -348,7 +348,7 @@ return `<svg viewBox="0 0 400 ${full?320:244}" aria-hidden="true">${s}</svg>`
 }
 function home(){
 clearInterval(timer);mode(false);document.title='Heritage Arcade | Travel Beyond the Post';
-a.innerHTML=`<div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${i===2?trafficCover():street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small></div>${stamps.length?'<button class="alt" id="clearPass">New visitor</button>':''}`;
+a.innerHTML=`<div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${i===2?trafficCover():i===3?cityCover:street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small></div>${stamps.length?'<button class="alt" id="clearPass">New visitor</button>':''}`;
 a.querySelectorAll('.trip').forEach((b,i)=>b.onclick=()=>i?intro(i):mode(true));
 if(el('post')){drawOnce();el('post').onclick=postcard}
 if(el('clearPass'))el('clearPass').onclick=()=>{if(confirm('Clear all four arcade stamps for the next visitor?')){stamps=[];chosen=null;try{localStorage.removeItem(drawKey);localStorage.removeItem(key)}catch{}hide('victory');reset();home()}}
@@ -358,7 +358,6 @@ el('nextPlayer').insertAdjacentHTML('beforebegin','<button class="primary" id="t
 el('toArc').onclick=()=>{hide('victory');home()};
 new MutationObserver(()=>{if(!el('victory').hidden)award(0)}).observe(el('victory'),{attributes:true,attributeFilter:['hidden']});
 function wrap(s){a.innerHTML='<div class="play"><button class="alt" id="returnArc">← Arcade</button><h2>'+titles[game]+'</h2>'+s+'</div>';el('returnArc').onclick=home;scrollTo(0,0)}
-const rules=['','','','Tap red circles to clear rubbish, redirect cars and guide crowds to the shuttle. Keep all three meters above zero for 60 seconds. Each unresolved problem drains its meter.'];
 const scenes=[
 [12,49,'Little Children on a Bicycle','The mural on Armenian Street','The queue beyond the photo','A single photo takes seconds. A queue can stretch past several doors. Leave space for neighbours to pass.'],
 [16,40,'Chew Jetty','A timber walkway over the water','Visitors share a narrow boardwalk','The jetty is also a neighbourhood. Walk in single file when others need to pass and keep doorways clear.'],
@@ -713,39 +712,150 @@ function runTraffic(){
  paint();el('returnArc').scrollIntoView({block:'start'});timer=setInterval(frame,40)
 }
 
-function intro(i){if(i===1)return puzzle();game=i;if(i===2)return trafficIntro();wrap(`<p>${rules[i]}</p>${street(i)}<button class="go" id="startArc">Start · ${i===3?60:45}s</button><small>Illustrated simulation · Game values are fictional.</small>`);el('startArc').onclick=start}
-function end(win,report){
-clearInterval(timer);if(win)award(game);
-wrap(`<div class="seal ${win?'got':''}">${win?medals[game]:'TIME'}</div><h2>${win?'Stamp earned!':'Try again'}</h2><p>${report}</p><p>${['','','A full bus moves more people in less road space. Walk short distances where possible.','Space for residents matters. Visit at quieter times and use shared transport.'][game]}</p><button class="go" id="doneArc">${stamps.length===4?'See your postcard':'Passport · '+stamps.length+'/4'} →</button><button class="alt" id="retryArc">Replay</button>`);el('doneArc').onclick=()=>stamps.length===4?postcard():home();el('retryArc').onclick=start
+function intro(i){game=i;if(i===1)return puzzle();if(i===2)return trafficIntro();cityIntro()}
+const cityCover='<div style="width:100%;aspect-ratio:400/244;background:url(oldtown.webp) center 48%/cover"></div>';
+const tasks=[
+ ['🧗','Climbing','Back on the ground. Protect historic buildings.',180,585],
+ ['📷','Private doorway','Camera down. Respect the family’s privacy.',851,671],
+ ['📢','Shouting','Voices down. People live here.',290,844],
+ ['🎨','Mural damage','Paint removed. Leave the mural untouched.',252,1175],
+ ['🧳','Blocked path','The bags are out of the way.',591,1260],
+ ['🥤','Littering','Cup in the bin. Keep the street clean.',455,1458]
+];
+const cityCSS=`<style>
+#arc .play:has(.city){max-width:500px}
+#arc .play:has(.city) h2{font-size:clamp(23px,4svh,34px);margin:4px 0 8px}
+#arc .city{font:14px/1.35 system-ui}
+#arc .city .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}
+#arc .stops span{background:#f0e2c8;padding:8px 0;border-radius:8px;font-size:13px}
+#arc .city b.ico{display:block;font-size:26px}
+#arc .city #town{position:relative;overflow:hidden;border-radius:12px;box-shadow:0 0 0 2px #896748,0 5px 10px #55382830;aspect-ratio:4/5;width:min(100%,51svh);margin:7px auto;touch-action:manipulation;background:#e1c99e}
+#town .art{position:absolute;inset:0;overflow:visible}
+#town .hue{transition:filter 1.2s}
+#town.clear .hue{filter:saturate(1.17) brightness(1.04)}
+#arc .city .suspect{position:absolute;background:none;padding:0;border:0;outline-offset:0;border-radius:40%;-webkit-tap-highlight-color:transparent}
+#arc .city .suspect:focus-visible{outline:3px solid white}
+#arc .city .suspect.hint{animation:signal .65s 3}
+@keyframes signal{50%{box-shadow:0 0 0 4px #fff,0 0 0 8px #b63b23;background:#fdd44533}}
+#arc .clues{display:flex;gap:4px;justify-content:center}
+#arc .clues button{background:#fffae7;border:1px solid #c6a177;border-radius:11px;font:22px/1 system-ui;width:15%;height:43px;padding:0}
+#arc .clues button:disabled{opacity:1;background:#386149;color:white}
+#arc .city .strip{margin:0 auto;font-size:15px}
+#arc .city .alt{margin:0;padding:6px 12px;font-size:13px}
+#arc .city #phrase{min-height:38px;padding-top:5px;color:#72432c;font-weight:600}
+#arc #town .badge{position:absolute;pointer-events:none;transform:translate(-50%,-50%);background:#246247;color:white;font:bold 20px/32px system-ui;border-radius:50%;width:32px;box-shadow:0 1px 6px #2316}
+#arc .city .paused .art{visibility:hidden}
+#arc #town.paused:after{content:'Paused';display:grid;position:absolute;inset:0;place-items:center;font:bold 28px Georgia;pointer-events:none}
+#arc .city .barC{background:#d9c4a3;height:4px;border-radius:4px;overflow:hidden;margin:4px 0}
+#arc .city .barC div{background:#477453;height:100%;transform-origin:left}
+#arc .city #finishC{position:absolute;left:5%;width:90%;bottom:4%;background:#fffaebf7;padding:14px 6px;border-radius:12px;box-shadow:0 5px 17px #38231570}
+#arc .city #finishC strong{font:bold 25px Georgia}
+#arc .city #finishC p{margin:5px}
+</style>`;
+function cityIntro(){
+ wrap(cityCSS+`<div class="city"><div class="caps">Spot the irresponsible tourist</div><div style="border-radius:12px;overflow:hidden;margin:10px auto">${cityCover}</div>
+ <p>Find six problems in 40 seconds. Tap the people to help them change what they’re doing.</p>
+ <div class="stops">${tasks.map(([icon,label])=>`<span><b class="ico">${icon}</b>${label}</span>`).join('')}</div>
+ <p>Need a hint? Tap an icon during the game.</p><button class="go" id="cityStart" disabled>Loading…</button></div>`);
+ const btn=el('cityStart'),picture=new Image();
+ picture.onload=()=>{btn.disabled=false;btn.textContent='Start · 40s';btn.onclick=cityPlay};
+ picture.onerror=()=>{btn.disabled=false;btn.textContent='Reload scene';btn.onclick=cityIntro};
+ picture.src='oldtown.webp'
 }
-function start(){
-let limit=game===3?60:45,begin=performance.now(),tick;
-wrap(`<div class="strip"><span id="statusArc"></span><span id="clockArc">${limit}s</span></div><div id="fieldArc"></div><div class="msg" id="messageArc" aria-live="polite"></div>`);
-const f=el('fieldArc'),status=el('statusArc'),msg=el('messageArc');
-{
-f.innerHTML=('<div class="strip">Traffic · Cleanliness · Mood</div><div class="strip">'+[0,1,2].map(i=>'<progress max="100" value="100" id="meter'+i+'"></progress>').join('')+'</div>')+'<div class="scene">'+street(game,true)+'</div>';
-const scene=f.querySelector('.scene'),spots=[[15,66],[43,49],[79,62],[54,83],[77,30],[22,33],[89,84],[33,80],[59,64]];
-let score=0;
-function pin(i,icon,label){
-let b=document.createElement('button');b.className='pin';b.style.left=spots[i][0]+'%';b.style.top=spots[i][1]+'%';b.textContent=icon;b.setAttribute('aria-label',label);scene.append(b);return b
-}
-{
-let health=[100,100,100],active=new Map(),next=0,last=0;
-msg.textContent='Tap red circles to solve problems.';
-tick=t=>{
-for(let i of active.values())health[i]-=(t-last)*4;
-last=t;
-if(t>=next&&active.size<9){
-let ids=spots.map((_,i)=>i).filter(i=>!active.has(i)),id=ids[Math.floor(Math.random()*ids.length)],type=Math.floor(Math.random()*3);
-let label=['Car redirected to perimeter parking','Street cleaned','Crowd guided to shuttle'][type],b=pin(id,['🚗','🗑️','👥'][type],label);
-active.set(id,type);b.classList.add('alarm');b.onclick=()=>{active.delete(id);b.remove();health[type]=Math.min(100,health[type]+8);msg.textContent=label;score++};next=t+1.9-t*.019
-}
-health.forEach((v,i)=>el('meter'+i).value=v);status.textContent=score+' solved';
-if(Math.min(...health)<=0||t>=60)end(Math.min(...health)>0,score+' neighbourhood problems solved.')
-}
-}
-}
-timer=setInterval(()=>{let t=(performance.now()-begin)/1000;el('clockArc').textContent=Math.max(0,Math.ceil(limit-t))+'s';tick(t)},100)
+function cityPlay(){
+ clearInterval(timer);
+ wrap(cityCSS+`<div class="city"><div class="strip"><span id="tallyC">0 / 6 found</span><span id="timeC">40s</span><button class="alt" id="pauseC">Pause</button></div>
+ <div class="barC"><div id="sandC"></div></div>
+ <div id="town"><svg class="art" viewBox="0 220 1024 1280" aria-hidden="true"><image class="hue" href="oldtown.webp" width="1024" height="1536"/><g id="townCast"></g></svg></div>
+ <div class="clues">${tasks.map(([icon,label],i)=>`<button aria-label="Hint: ${label}" title="${label}" id="clue${i}">${icon}</button>`).join('')}</div><div id="phrase" aria-live="polite">Tap a tourist · Tap an icon for a hint</div></div>`);
+ const town=el('town'),cast=el('townCast'),phrase=el('phrase'),pause=el('pauseC'),found=tasks.map(()=>null);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let elapsed=0,last=performance.now(),paused=false,finished=false,remaining=6,hints=0,lastDraw=-1,wonAt=0;
+ const clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+ const hits=tasks.map(([icon,label,tip,x,y],i)=>{
+ const b=document.createElement('button'),w=[167,164,212,195,339,211][i],h=[224,205,192,219,219,194][i];
+ b.className='suspect';b.setAttribute('aria-label',label);b.dataset.scene=i;
+ Object.assign(b.style,{left:(x-w*.5)/10.24+'%',top:(y-h+24-220)/12.8+'%',width:w/10.24+'%',height:h/12.8+'%'});
+ b.onclick=()=>fix(i);town.append(b);
+ el('clue'+i).onclick=()=>{if(paused||finished||found[i]!=null)return;hints++;phrase.textContent=label;b.classList.remove('hint');void b.offsetWidth;b.classList.add('hint')};
+ return b
+ });
+ function fix(i){
+ if(paused||finished||found[i]!=null||elapsed>=40)return;
+ found[i]=elapsed;remaining--;hits[i].hidden=true;const clue=el('clue'+i);
+ clue.textContent='✓';clue.disabled=true;clue.setAttribute('aria-label',tasks[i][1]+' resolved');
+ el('tallyC').textContent=(6-remaining)+' / 6 found';phrase.textContent=tasks[i][2];
+ const ok=document.createElement('span');ok.className='badge';ok.textContent='✓';ok.style.left=tasks[i][3]/10.24+'%';ok.style.top=(tasks[i][4]-360)/12.8+'%';town.append(ok);
+ ok.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -32px'}],{duration:850,fill:'forwards'}).finished.then(()=>ok.remove()).catch(()=>{});
+ if(!remaining){wonAt=elapsed;town.classList.add('clear');pause.disabled=true;award(3,true)}
+ }
+ function human(x,y,c,dir,arm,other,knee,walk,lean,item='',hat=false,scale=1){
+ const ink='#442e29',skin='#efaf77',feet=(side)=>{
+ const a=side*walk+(side>0?knee:0);
+ return `<g transform="rotate(${a} 0 -79)"><path d="M${side*9} -76l${side*4} 35 2 33" stroke="${skin}" stroke-width="14" fill="none"/><path d="M${side*9} -79l${side*4} 39" stroke="#254257" stroke-width="21"/><path d="M${side*13-6} -13h15l12 6v6h-27Z" fill="#fff1c8"/></g>`
+ };
+ const hand=(angle,obj)=>`<g transform="rotate(${-angle} 0 -125)"><path d="M0-124V-66" stroke="${ink}" stroke-width="16"/><path d="M0-124V-66" stroke="${skin}" stroke-width="12"/><path d="M0-128v24" stroke="${c}" stroke-width="20"/><circle cy="-63" r="8" fill="${skin}"/><g transform="translate(0 -63) rotate(${angle-lean})">${obj}</g></g>`;
+ return `<g transform="translate(${x} ${y}) scale(${scale})"><ellipse rx="39" ry="8" fill="#60382344"/><g transform="scale(${dir} 1)" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round">${feet(-1)}${feet(1)}
+ <g transform="rotate(${lean} 0 -78)">${hand(other,'')}
+ <path d="M-21-74l2-50q6-20 30-10l11 60Z" fill="${c}"/><path d="M-18-99l34-4M-17-89l35-4" stroke="#fff3c0" stroke-width="5"/>
+ <path d="M-24-126q-12-3-12 18l-1 24 20-1 3-36Z" fill="#865335"/><path d="M-21-125Q-2-145 2-96" stroke="#604830" fill="none" stroke-width="5"/>
+ <path d="M-7-131v-15h16v15" fill="${skin}"/>
+ <path d="M-15-163q29-20 34 5l5 9-5 1q-2 16-21 9l-12-8Z" fill="${skin}"/>
+ <path d="M-12-144q-21-33 9-35 25-1 24 13l-22 3-3 13-5-5-2 11Z" fill="#332926"/>
+ <circle cx="13" cy="-155" r="1.8"/><path d="M12-144h6" fill="none"/>
+ ${hat?'<path d="M-21-166q1-29 36-11l5 10 16 4-55 3Z" fill="#ffce69"/>':'<path d="M-19-165q1-25 32-14l8 12h13v4h-52Z" fill="'+c+'"/>'}
+ ${hand(arm,item)}</g></g></g>`
+ }
+ const cup='<path d="M-13-17h26L9 15H-9Z" fill="#e23422" stroke="#672d20" stroke-width="2"/><path d="M-16-17h32M-10 0h20" stroke="white" stroke-width="6"/>';
+ function draw(){
+ const t=elapsed,delta=i=>found[i]==null?0:t-found[i],p=i=>ease(delta(i)/1.1),stride=v=>Math.sin(v*14)*23;
+ let a=p(0),b=p(1),c=p(2),d=p(3),f=p(4),g=delta(5),bend=ease(g/.48)-ease((g-.6)/.38),go=ease((g-.95)/1.25),sway=reduced?0:Math.sin(t*3);
+ let html=human(185-28*a,585+143*a,'#dc502e',1,157-144*a+(1-a)*sway*8,132-147*a,-56*(1-a),a>0&&a<1?stride(t):0,12*(1-a));
+ html+=human(853-193*b,691+121*b,'#246b89',-1,117-94*b,110-130*b,0,b>0&&b<1?stride(t):0,0,'<rect x="-22" y="-17" width="46" height="30" rx="5" fill="#272729"/><circle r="11" fill="#79c4de" stroke="#fff" stroke-width="4"/>',true);
+ if(!b)html+='<path d="M798 495l7 20 21-5-16 16 12 16-22-7-11 16 2-19-20-6 21-5Z" fill="white" stroke="#edac28" stroke-width="4" opacity="'+(.7+.3*sway)+'"/>';
+ html+=human(285,859,'#af3f58',1,109-96*c,54-66*c,0,0,0,'<path d="M-12-8h15l32-20v52L3 8h-15Z" fill="#f14726"/><path d="M31-26v50" stroke="white" stroke-width="6"/>',true,.88);
+ html+='<path d="M356 707l30-20m-26 36h36m-40 13 27 16" stroke="#ba3116" stroke-width="9" opacity="'+(1-c)+'"/>';
+ html+='<path d="M325 1032l29 49 22-52 30 65m-58-22 58-31" stroke="#813db7" fill="none" stroke-linecap="round" stroke-width="12" opacity="'+(1-d)+'"/>';
+ html+=human(246-62*d,1190+80*d,'#138475',1,90-78*d+sway*4*(1-d),-17,0,d>0&&d<1?stride(t):0,9*(1-d),d<.97?'<rect x="-7" y="-19" width="16" height="34" fill="#9b5dce"/><path d="M0-20l25-6" stroke="#a258f2" stroke-width="6" opacity="'+(1-d)+'"/>':'');
+ html+=human(535+215*f,1260+167*f,'#d04b36',1,33,-12,0,f>0&&f<1?stride(t):0,0,'',true,.86);
+ html+=human(701+205*f,1260+161*f,'#447ba8',-1,28,-12,0,f>0&&f<1?stride(t):0,0,'',false,.85);
+ for(let i=0;i<3;i++)html+=`<g transform="translate(${491+i*108+(220-i*4)*f} ${1262+179*f})" stroke="#382522" stroke-width="4"><path d="M-12-48v-48h24v48" fill="none"/><rect x="-37" y="-67" width="74" height="64" rx="9" fill="${['#f7ae34','#b33e28','#167379'][i]}"/><path d="M-22-65v63M22-65v63" stroke="#ffdb95" stroke-width="6"/><circle cx="-23" r="5"/><circle cx="23" r="5"/></g>`;
+ html+='<g transform="translate(185 1460)" stroke="#2e4433" stroke-width="4"><path d="M-43-95h86l-9 95h-68Z" fill="#347456"/><rect x="-48" y="-108" width="96" height="19" rx="5" fill="#60915b"/><path d="M-20-102h40" stroke="#22372d" stroke-width="10"/><path d="M-12-56h24l-4 23H-8Z" fill="white"/></g>';
+ html+=human(477-226*go,1454,'#d37729',-1,30+44*go,-10,0,go>0&&go<1?stride(t):0,65*bend,'',true);
+ if(g<2.38){const pickup=ease((g-.42)/.54);html+='<g transform="translate('+(390+58*pickup-259*go)+' '+(1450-68*pickup-36*go+24*ease((g-2.19)/.19))+') rotate('+(65*(1-pickup))+')">'+cup+'</g>'}
+ if(cast._last!==html){cast.innerHTML=html;cast._last=html}
+ }
+ function clean(){clearInterval(timer);document.removeEventListener('visibilitychange',hideCity)}
+ function togglePause(){
+ if(finished||!remaining)return;
+ paused=!paused;last=performance.now();pause.textContent=paused?'Resume':'Pause';town.classList.toggle('paused',paused);
+ hits.forEach(b=>b.disabled=paused)
+ }
+ function hideCity(){if(document.hidden&&!paused)togglePause()}
+ function results(win){
+ finished=true;clean();pause.hidden=true;hits.forEach(b=>b.hidden=true);
+ phrase.textContent=win?'All six fixed · Thank you for respecting George Town!':'Still to find: '+tasks.filter((_,i)=>found[i]==null).map(x=>x[1]).join(' · ');
+ const card=document.createElement('div');card.id='finishC';
+ card.innerHTML=`<strong>${win?'Street restored!':'Time’s up!'}</strong><p>${win?'CITY stamp · '+Math.ceil(wonAt)+'s · '+hints+(hints===1?' hint':' hints'):(6-remaining)+' of 6 found'}</p><button class="go" id="cityDone">${win?(stamps.length===4?'See postcard':'Passport →'):'Try again'}</button><button class="alt" id="cityMore">${win?'Replay':'Arcade'}</button>`;
+ town.append(card);
+ el('cityDone').onclick=win?(stamps.length===4?postcard:home):cityPlay;
+ el('cityMore').onclick=win?cityPlay:home;
+ if(win&&stamps.length===4)setTimeout(()=>{if(card.isConnected&&!el('souvenir'))postcard()},1300)
+ }
+ function tickCity(){
+ if(paused||finished)return;
+ const now=performance.now();elapsed+=(now-last)/1000;last=now;
+ if(remaining){
+ el('timeC').textContent=Math.max(0,Math.ceil(40-elapsed))+'s';
+ el('sandC').style.transform='scaleX('+clamp(1-elapsed/40)+')';
+ if(elapsed>=40){draw();results(false);return}
+ }
+ if(elapsed-lastDraw>.05 && (lastDraw<0||found.some(v=>v!=null&&elapsed-v<2.6)||(!reduced&&found.slice(0,4).some(v=>v===null)&&elapsed-lastDraw>.11))){draw();lastDraw=elapsed}
+ if(!remaining&&elapsed-wonAt>2.65){draw();results(true)}
+ }
+ pause.onclick=togglePause;el('returnArc').onclick=()=>{clean();home()};
+ document.addEventListener('visibilitychange',hideCity);
+ draw();timer=setInterval(tickCity,35);el('returnArc').scrollIntoView({block:'start'})
 }
 const collection=[
  ['a0','Cheong Fatt Tze Mansion','The Blue Mansion','#163d70'],
