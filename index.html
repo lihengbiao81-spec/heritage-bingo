@@ -284,7 +284,7 @@ $('libraryBtn').onclick=()=>{library();show('library')};['filterCat','filterLeve
 (()=>{
 const el=id=>document.getElementById(id), main=document.querySelector('main'), header=main.querySelector('header');
 const titles=['Heritage Bingo','Heritage Puzzle','Beat the Traffic','Save George Town'];
-const desc=['Line up three heritage stamps.','Piece together a photo. Flip it to see another side.','Move 60 visitors before time runs out.','Keep the neighbourhood liveable.'];
+const desc=['Line up three heritage stamps.','Piece together a photo. Flip it to see another side.','Dispatch rides across three busy streets.','Keep the neighbourhood liveable.'];
 const key='penang.arcade.v1', medals=['BINGO','PUZZLE','TRANSIT','CITY'];
 let stamps=[],timer,game,stored=true;
 try{stamps=JSON.parse(localStorage.getItem(key)||'[]').filter(n=>titles[n]!==undefined)}catch{stored=false}
@@ -348,7 +348,7 @@ return `<svg viewBox="0 0 400 ${full?320:244}" aria-hidden="true">${s}</svg>`
 }
 function home(){
 clearInterval(timer);mode(false);document.title='Heritage Arcade | Travel Beyond the Post';
-a.innerHTML=`<div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small></div>${stamps.length?'<button class="alt" id="clearPass">New visitor</button>':''}`;
+a.innerHTML=`<div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${i===2?trafficCover():street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small></div>${stamps.length?'<button class="alt" id="clearPass">New visitor</button>':''}`;
 a.querySelectorAll('.trip').forEach((b,i)=>b.onclick=()=>i?intro(i):mode(true));
 if(el('post')){drawOnce();el('post').onclick=postcard}
 if(el('clearPass'))el('clearPass').onclick=()=>{if(confirm('Clear all four arcade stamps for the next visitor?')){stamps=[];chosen=null;try{localStorage.removeItem(drawKey);localStorage.removeItem(key)}catch{}hide('victory');reset();home()}}
@@ -358,7 +358,7 @@ el('nextPlayer').insertAdjacentHTML('beforebegin','<button class="primary" id="t
 el('toArc').onclick=()=>{hide('victory');home()};
 new MutationObserver(()=>{if(!el('victory').hidden)award(0)}).observe(el('victory'),{attributes:true,attributeFilter:['hidden']});
 function wrap(s){a.innerHTML='<div class="play"><button class="alt" id="returnArc">← Arcade</button><h2>'+titles[game]+'</h2>'+s+'</div>';el('returnArc').onclick=home;scrollTo(0,0)}
-const rules=['','','Send 60 visitors in 45 seconds. Each vehicle takes road space until it arrives. Walkers use their own path. Only arrivals count.','Tap red circles to clear rubbish, redirect cars and guide crowds to the shuttle. Keep all three meters above zero for 60 seconds. Each unresolved problem drains its meter.'];
+const rules=['','','','Tap red circles to clear rubbish, redirect cars and guide crowds to the shuttle. Keep all three meters above zero for 60 seconds. Each unresolved problem drains its meter.'];
 const scenes=[
 [12,49,'Little Children on a Bicycle','The mural on Armenian Street','The queue beyond the photo','A single photo takes seconds. A queue can stretch past several doors. Leave space for neighbours to pass.'],
 [16,40,'Chew Jetty','A timber walkway over the water','Visitors share a narrow boardwalk','The jetty is also a neighbourhood. Walk in single file when others need to pass and keep doorways clear.'],
@@ -549,7 +549,171 @@ function puzzle(){
  face.src=src(front);backPhoto.src=src(reverse)
 }
 
-function intro(i){if(i===1)return puzzle();game=i;wrap(`<p>${rules[i]}</p>${street(i)}<button class="go" id="startArc">Start · ${i===3?60:45}s</button><small>Illustrated simulation · Game values are fictional.</small>`);el('startArc').onclick=start}
+const trafficArt='penang.webp';
+const stops=['Weld Quay','Armenian Street','Esplanade'];
+const transit=[['Bus',10,8,'#ce4d33'],['Shuttle',5,5,'#e3a331'],['Walk',3,4,'#387c66']];
+function vehicle(k){
+ if(k===2)return '<svg viewBox="0 0 82 38" aria-hidden="true">'+[0,1,2].map((j)=>`<g transform="translate(${j*21+9} 0)"><circle cx="10" cy="7" r="5" fill="#e59c6e" stroke="#462f21"/><path d="M4 6q4-11 12-2l3 2Z" fill="#263d3e"/><path d="M9 21L4 35M9 21L16 34" stroke="#162f39" stroke-width="4" stroke-linecap="round"/><path d="M6 12h7l2 12H3z" fill="${['#e45036','#ffc650','#498995'][j]}"/><path d="M9 14l7 6 4-4" stroke="#ae6344" stroke-width="3" fill="none"/></g>`).join('')+'</svg>';
+ const x=k?17:2;
+ return `<svg viewBox="0 0 82 38" aria-hidden="true"><ellipse cx="43" cy="35" rx="37" ry="2" fill="#221c1b55"/><path d="M${x} 28V7Q${x} 3 ${x+6} 3H64Q70 3 72 9L79 21V30H${x}Z" fill="#ffedc1" stroke="#3d3025" stroke-width="1.4"/><path fill="${transit[k][3]}" d="M${x} 19H78V30H${x}z"/><path d="M${x} 24H78" stroke="#ffecc4" stroke-width="2"/>${Array.from({length:k?4:5},(_,j)=>rect(x+3+j*11,7,9,10,'#214657',1)).join('')}<path fill="#20485a" d="M63 7h5l6 10H63Z"/><path d="M54 8v21" stroke="#302e28" stroke-width="2"/><path d="M74 23h5" stroke="#ffed9b" stroke-width="4"/>${[x+12,66].map(q=>`<circle cx="${q}" cy="30" r="6" fill="#1e282d"/><circle cx="${q}" cy="30" r="2.8" fill="#efdfb6"/>`).join('')}</svg>`
+}
+function trafficCover(){
+ return `<div style="width:100%;aspect-ratio:400/244;background:url('${trafficArt}') center 50%/auto 300%;position:relative;overflow:hidden"><div style="position:absolute;bottom:0;width:100%;height:11%;background:#565755"></div><div style="position:absolute;width:54%;bottom:2%;right:6%">${vehicle(0)}</div></div>`
+}
+const trafficCSS=`<style>
+#arc .play:has(.transit) h2{font-size:clamp(27px,5vw,40px);margin:4px 0 8px}
+#arc .transit{font:14px/1.3 system-ui;text-align:left}
+#arc .avenue{position:relative;overflow:hidden;display:block;margin:6px 0;width:100%;padding:0;height:clamp(98px,15.2svh,153px);background:#e1c698;border:1px solid #79573d;border-radius:10px;box-shadow:0 2px 2px #73491822;isolation:isolate;touch-action:manipulation}
+#arc .avenue:active{transform:scale(.985)}
+.avenue .facade{position:absolute;inset:0 0 20%;background-image:url('${trafficArt}');background-size:100% 302%;background-position:center var(--y);z-index:-2}
+.avenue .asphalt{position:absolute;inset:80% 0 0;background:#514e48;border-top:2px solid #e0c59b;z-index:-1}
+.asphalt:after{content:'';display:block;margin-top:12px;border-top:2px dashed #ebc785a8}
+.avenue .place,.avenue .queue,.avenue .block{position:absolute;color:white;top:6px;padding:4px 8px;border-radius:6px;font:bold 13px system-ui;box-shadow:0 1px 3px #3218}
+.place{left:6px;background:#25392eea}.queue{right:6px;background:#235e49}.queue.red{background:#a63323}
+.avenue .block{top:auto;bottom:4px;right:6px;background:#973b25;z-index:3}
+.avenue .waiters{position:absolute;bottom:17%;left:4%;display:flex;align-items:end}
+.waiters i{display:block;position:relative;width:8px;height:13px;margin:0 1px;background:var(--coat);border-radius:4px 4px 1px 1px;border-bottom:4px solid #2a393d;box-shadow:0 1px 2px #3219}
+.waiters i:before{content:'';position:absolute;top:-6px;left:1px;background:#edb481;border-top:2px solid #4f3229;border-radius:50%;width:6px;height:5px}
+#arc .moving{position:absolute;bottom:1px;left:0;width:23%;will-change:transform;filter:drop-shadow(0 2px 1px #3323)}
+#arc .moving em{position:absolute;left:35%;top:-15px;padding:1px 6px;border-radius:8px;background:#fff5d7;font:bold 12px system-ui;color:#382316}
+#arc .modes{display:flex;gap:6px;margin:6px 0}
+#arc .modes button{flex:1;display:flex;align-items:center;flex-direction:column;border-radius:10px;border:1px solid #ab9271;background:#fff7e5;padding:4px 0;color:#443222;font-size:12px;position:relative;overflow:hidden}
+#arc .modes svg{width:59px;margin:auto}
+#arc .modes button[aria-pressed=true]{background:#255944;color:white;box-shadow:0 0 0 2px #255944}
+#arc .modes button:disabled{opacity:.78;background:#e4d5b9}
+#arc .modes strong{font-size:14px}
+#arc .modes i{position:absolute;bottom:0;left:0;background:#487f64;height:4px}
+#arc .hud{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;gap:4px}
+#arc .hud button{padding:5px 9px;border:1px solid #907554;background:#fff7e2;border-radius:6px;font:bold 13px system-ui}
+#arc .bulletin{border-radius:6px;background:#edddbc;font-size:13px;padding:6px;text-align:center;font-weight:600;min-height:29px}
+#arc .tbar{height:5px;background:#e1ceab;margin:5px 0;border-radius:4px;overflow:hidden}
+#arc .tbar i{display:block;background:#3f7857;height:100%}
+#arc .transit .quick{width:100%;border:0;background:#963f2d;color:white;font-weight:700;border-radius:8px;padding:9px 4px}
+#arc .transit .quick:disabled{display:none}
+#arc .transit .poster{display:block;width:100%;border-radius:12px;max-height:36svh;object-fit:cover}
+#arc .guide{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;margin:10px auto}
+#arc .guide svg{width:70px;margin:auto}
+#arc .transit p{text-align:center;margin:10px 4px;font-size:15px}
+#arc .transit .stats{display:flex;justify-content:space-around;background:#eee0c4;border-radius:10px;padding:12px 0;text-align:center}
+#arc .transit .stats strong{display:block;font:bold 24px Georgia}
+@media(max-height:740px){#arc .avenue{height:clamp(85px,14svh,106px)}#arc .modes svg{width:48px}}
+</style>`;
+function trafficIntro(){
+ wrap(trafficCSS+`<div class="transit" style="text-align:center"><div class="caps">George Town · Rush hour</div>
+ <div style="width:min(100%,35svh);aspect-ratio:1;overflow:hidden;border-radius:12px;margin:10px auto"><img class="poster" style="height:100%;object-fit:contain" src="${trafficArt}" alt="Penang ferry, Armenian Street and the Esplanade"></div>
+ <p>Get <b>80 people</b> to their destinations in <b>60 seconds</b>. Choose a ride, then tap a street to send it.</p>
+ <div class="guide">${transit.map(([name,n,s],k)=>`<div>${vehicle(k)}<b>${name}</b><br>${n} people · ${s}s</div>`).join('')}</div>
+ <p>Watch for crowds. One vehicle per street. Walkers bypass traffic. Use two green lights for a speed boost. Clear a slow street for 80 bonus points.</p>
+ <button class="go" id="goTraffic">Start shift →</button><small>Game simulation · Travel times and capacities are fictional.</small></div>`);
+ el('goTraffic').onclick=runTraffic
+}
+function runTraffic(){
+ clearInterval(timer);
+ wrap(trafficCSS+`<div class="transit"><div class="hud"><span id="rideCount">0 / 80 arrived</span><span id="combo">0 pts</span><span id="secs">60s</span><button id="pauseT">Pause</button></div><div class="tbar"><i id="rideBar" style="width:0"></i></div>
+ <div class="bulletin" id="tipT" aria-live="polite">Bus ready · Tap a street to pick up visitors.</div>
+ ${stops.map((n,i)=>`<button class="avenue" style="--y:${i*50}%" id="stop${i}"><span class="facade"></span><span class="asphalt"></span><span class="place">${n}</span><span class="queue"></span><span class="waiters"></span><span class="block" hidden></span></button>`).join('')}
+ <div class="modes">${transit.map(([name,n,s],i)=>`<button id="ride${i}">${vehicle(i)}<strong>${name}</strong><span></span><i></i></button>`).join('')}</div>
+ <button id="lightT" class="quick">Green light × 2 · Speed up all routes</button></div>`);
+ const lanes=stops.map((_,i)=>el('stop'+i)),modes=transit.map((_,i)=>el('ride'+i)),waiting=[11,6,4],trips=[null,null,null],loads=[0,0,0],lastQ=[-1,-1,-1],msg=el('tipT'),light=el('lightT');
+ let time=0,last=performance.now(),next=3,selected=0,points=0,streak=0,lights=2,boost=0,blocked=-1,until=0,paused=false,notice=3,events=0,cleared=0;
+ const sum=()=>loads.reduce((a,b)=>a+b,0),pick=()=>trips.findIndex(x=>!x);
+ const tell=(s,d=2)=>{msg.textContent=s;notice=time+d};
+ const jams=['Ferry just docked','Mural photo rush','Sunset crowd'];
+ function paint(){
+ el('rideCount').textContent=sum()+' / 80 arrived';el('rideBar').style.width=Math.min(100,sum()/80*100)+'%';
+ el('secs').textContent=Math.ceil(60-time)+'s';el('secs').style.color=time>49?'#ab3425':'inherit';
+ el('combo').textContent=points+' pts'+(streak>=2?' ×'+streak:'');
+ if(time>=notice)msg.textContent=boost>time?'Green lights · '+Math.ceil(boost-time)+'s left':selected<0?'All teams out · Watch for arrivals':transit[selected][0]+' ready · Tap a street';
+ lanes.forEach((lane,i)=>{
+ const q=lane.querySelector('.queue'),jam=lane.querySelector('.block');
+ if(waiting[i]!==lastQ[i]){
+ lastQ[i]=waiting[i];q.textContent=waiting[i]+' waiting';q.classList.toggle('red',waiting[i]>=14);
+ lane.querySelector('.waiters').innerHTML=Array.from({length:Math.min(18,waiting[i])},(_,k)=>`<i style="--coat:${['#fb6544','#418e9c','#ffe474','#fff6e1'][k%4]};transform:scaleY(${.85+k%4*.07})"></i>`).join('')
+ }
+ jam.hidden=i!==blocked||boost>time;
+ if(!jam.hidden)jam.textContent='Slow · '+Math.ceil(until-time)+'s'
+ });
+ modes.forEach((b,i)=>{
+ const t=trips[i];b.disabled=!!t||paused;b.setAttribute('aria-pressed',String(i===selected));
+ b.querySelector('span').textContent=t?'On route · '+Math.floor(t.p*100)+'%':transit[i][1]+' seats · '+transit[i][2]+'s';
+ if(!t&&i===2)b.querySelector('span').textContent='3 people · 4s';
+ b.querySelector('i').style.width=t?t.p*100+'%':'0%';
+ if(t)t.node.style.transform='translateX('+(t.p*432-40)+'%)'
+ });
+ light.disabled=!lights&&boost<=time;
+ light.textContent=boost>time?'Green lights on · '+Math.ceil(boost-time)+'s':'Green light × '+lights+' · Speed up all routes'
+ }
+ function dispatch(i){
+ if(paused)return;
+ if(selected<0||trips[selected])return tell('All teams out · Wait for an arrival');
+ if(selected!==2&&trips.slice(0,2).some(t=>t?.i===i))return tell('Road occupied · Try another stop or walk.');
+ if(!waiting[i])return tell('No one waiting here. Pick another stop.');
+ const k=selected,cap=transit[k][1],n=Math.min(cap,waiting[i]);
+ waiting[i]-=n;
+ const node=document.createElement('span');node.className='moving';node.innerHTML=vehicle(k)+'<em>'+n+'</em>';
+ node.style.bottom=(k===2?'16%':k===1?'2%':'0');lanes[i].append(node);
+ trips[k]={i,n,p:0,node};selected=pick();
+ streak=n===cap?Math.min(5,streak+1):0;
+ const rescue=waiting[i]===0&&blocked===i; if(rescue){blocked=-1;cleared++}
+ const bonus=streak*5+(rescue?80:0);points+=bonus;
+ tell((rescue?'Street cleared +'+bonus+' · ':bonus?'Full group +'+bonus+' · ':'')+n+' left '+stops[i],1.5);
+ paint()
+ }
+ lanes.forEach((b,i)=>b.onclick=()=>dispatch(i));
+ modes.forEach((b,i)=>b.onclick=()=>{selected=i;notice=0;paint()});
+ light.onclick=()=>{if(!lights||boost>time||paused)return;if(!trips.some(Boolean))return tell('Send a group first, then use a green light.');
+ lights--;boost=time+5;notice=0;paint()};
+ function pause(){
+ paused=!paused;last=performance.now();el('pauseT').textContent=paused?'Resume':'Pause';
+ paint();if(paused)msg.textContent='Shift paused · Tap Resume to continue';else notice=0
+ }
+ el('pauseT').onclick=pause;
+ const hidden=()=>{if(document.hidden&&!paused)pause()};
+ document.addEventListener('visibilitychange',hidden);
+ const cleanup=()=>{clearInterval(timer);document.removeEventListener('visibilitychange',hidden)};
+ el('returnArc').onclick=()=>{cleanup();home()};
+ function result(){
+ cleanup();const total=sum(),win=total>=80;
+ points+=Math.max(0,Math.ceil(60-time))*5;
+ let best=points;
+ try{best=Math.max(Number(localStorage.getItem('gt.transport.best'))||0,points);localStorage.setItem('gt.transport.best',best)}catch{}
+ if(win)award(2);
+ wrap(trafficCSS+`<div class="transit" style="text-align:center">${trafficCover()}<div class="seal ${win?'got':''}">${win?'TRANSIT':'TIME'}</div>
+ <div class="caps">${win?'Stamp earned · '+Math.ceil(time)+' seconds':'Time up · Try another shift'}</div>
+ <div class="stats"><span><strong>${total}/80</strong>Arrivals</span><span><strong>${points}</strong>Points</span><span><strong>${best}</strong>Best</span></div>
+ <p>${loads[0]} by bus · ${loads[1]} by shuttle · ${loads[2]} on foot<br>Traffic jams cleared · ${cleared}</p>
+ <p>${loads[0]?'Your bus moved '+loads[0]+' people. A full bus carries more visitors in one trip, leaving more street space for everyone.':'Try sending the bus to a queue of ten. Use walking groups when roads slow down.'}</p>
+ <button class="go" id="repeatT">Play again</button><button class="alt" id="toHomeT">Passport · ${stamps.length}/4 →</button></div>`);
+ el('toHomeT').onclick=home;el('repeatT').onclick=runTraffic
+ }
+ function frame(){
+ if(paused)return;
+ const now=performance.now(),dt=Math.min((now-last)/1000,60-time);last=now;time+=dt;
+ if(time>=until)blocked=-1;
+ if(time>=next){
+ next+=3;events++;
+ const at=Math.floor(Math.random()*3);
+ if(events%4===3){
+ blocked=at;until=time+8;waiting[at]+=10;
+ tell(jams[at]+'! +10 · '+stops[at],3)
+ }else{waiting[at]+=4;waiting[(at+1)%3]+=2}
+ }
+ for(let k=0;k<3;k++){
+ const t=trips[k];if(!t)continue;
+ t.p+=dt/transit[k][2]*(boost>time?2:k!==2&&blocked===t.i ? .42 : 1);
+ if(t.p>=1){
+ loads[k]+=t.n;points+=t.n*10;t.node.remove();trips[k]=null;
+ if(selected<0)selected=k;
+ lanes[t.i].querySelector('.queue').animate([{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:320});
+ }
+ }
+ if(sum()>=80||time>=60)return result();
+ paint()
+ }
+ paint();el('returnArc').scrollIntoView({block:'start'});timer=setInterval(frame,40)
+}
+
+function intro(i){if(i===1)return puzzle();game=i;if(i===2)return trafficIntro();wrap(`<p>${rules[i]}</p>${street(i)}<button class="go" id="startArc">Start · ${i===3?60:45}s</button><small>Illustrated simulation · Game values are fictional.</small>`);el('startArc').onclick=start}
 function end(win,report){
 clearInterval(timer);if(win)award(game);
 wrap(`<div class="seal ${win?'got':''}">${win?medals[game]:'TIME'}</div><h2>${win?'Stamp earned!':'Try again'}</h2><p>${report}</p><p>${['','','A full bus moves more people in less road space. Walk short distances where possible.','Space for residents matters. Visit at quieter times and use shared transport.'][game]}</p><button class="go" id="doneArc">${stamps.length===4?'See your postcard':'Passport · '+stamps.length+'/4'} →</button><button class="alt" id="retryArc">Replay</button>`);el('doneArc').onclick=()=>stamps.length===4?postcard():home();el('retryArc').onclick=start
@@ -558,20 +722,7 @@ function start(){
 let limit=game===3?60:45,begin=performance.now(),tick;
 wrap(`<div class="strip"><span id="statusArc"></span><span id="clockArc">${limit}s</span></div><div id="fieldArc"></div><div class="msg" id="messageArc" aria-live="polite"></div>`);
 const f=el('fieldArc'),status=el('statusArc'),msg=el('messageArc');
-if(game===2){
-let sent=0,arrived=0,trips=[],fleet=[['🚗','Car',2,1,5],['🚐','Van',6,2,7],['🚌','Bus',20,3,9],['🚶','Walk',4,0,6]];
-f.innerHTML='<div class="scene">'+street(2,true)+'<div class="lane" id="laneArc"></div></div><div id="roadArc"></div><div class="fleet">'+fleet.map(([icon,name,n,w,t])=>`<button class="go"><strong>${icon} ${name}</strong>${n} people · ${w} slots · ${t}s</button>`).join('')+'</div>';
-const buttons=[...f.querySelectorAll('button')],space=()=>4-trips.reduce((s,x)=>s+fleet[x.i][3],0);
-function draw(){
-status.textContent=arrived+'/60 arrived';
-el('laneArc').textContent=trips.map(x=>fleet[x.i][0]).join(' ')||'· · ·';
-el('roadArc').textContent=space()+' / 4 road slots free · '+(60-sent)+' waiting';
-buttons.forEach((b,i)=>b.disabled=sent>=60||space()<fleet[i][3]||i===3&&trips.some(x=>x.i===3));
-msg.textContent=trips.length?'Next arrival in '+Math.max(0,Math.ceil((Math.min(...trips.map(x=>x.time))-performance.now())/1000))+'s':'Tap a transport option to depart.'
-}
-buttons.forEach((b,i)=>b.onclick=()=>{let count=Math.min(60-sent,fleet[i][2]);sent+=count;trips.push({i,count,time:performance.now()+fleet[i][4]*1000});draw()});draw();
-tick=t=>{trips=trips.filter(x=>{if(x.time>Math.min(performance.now(),begin+45000))return true;arrived+=x.count;return false});draw();if(arrived===60||t>=45)end(arrived===60,arrived+' of 60 visitors arrived in '+Math.min(45,Math.ceil(t))+' seconds.')}
-}else{
+{
 f.innerHTML=('<div class="strip">Traffic · Cleanliness · Mood</div><div class="strip">'+[0,1,2].map(i=>'<progress max="100" value="100" id="meter'+i+'"></progress>').join('')+'</div>')+'<div class="scene">'+street(game,true)+'</div>';
 const scene=f.querySelector('.scene'),spots=[[15,66],[43,49],[79,62],[54,83],[77,30],[22,33],[89,84],[33,80],[59,64]];
 let score=0;
