@@ -283,12 +283,12 @@ $('libraryBtn').onclick=()=>{library();show('library')};['filterCat','filterLeve
 </script><script>
 (()=>{
 const el=id=>document.getElementById(id), main=document.querySelector('main'), header=main.querySelector('header');
-const titles=['Heritage Bingo','Beyond the Frame','Beat the Traffic','Save George Town'];
-const desc=['Line up three heritage stamps.','Find five problems outside the postcard.','Move 60 visitors before time runs out.','Keep the neighbourhood liveable.'];
-const key='penang.arcade.v1', medals=['BINGO','FRAME','TRANSIT','CITY'];
+const titles=['Heritage Bingo','Heritage Puzzle','Beat the Traffic','Save George Town'];
+const desc=['Line up three heritage stamps.','Piece together a photo. Flip it to see another side.','Move 60 visitors before time runs out.','Keep the neighbourhood liveable.'];
+const key='penang.arcade.v1', medals=['BINGO','PUZZLE','TRANSIT','CITY'];
 let stamps=[],timer,game,stored=true;
 try{stamps=JSON.parse(localStorage.getItem(key)||'[]').filter(n=>titles[n]!==undefined)}catch{stored=false}
-function award(n){const fresh=!stamps.includes(n);if(fresh)stamps.push(n);if(stamps.length===4){drawOnce();if(fresh)queueMicrotask(()=>{if(!el('victory').hidden)hide('victory');postcard()})}try{localStorage.setItem(key,JSON.stringify(stamps))}catch{stored=false}}
+function award(n,defer=false){const fresh=!stamps.includes(n);if(fresh)stamps.push(n);if(stamps.length===4){drawOnce();if(fresh&&!defer)queueMicrotask(()=>{if(!el('victory').hidden)hide('victory');postcard()})}try{localStorage.setItem(key,JSON.stringify(stamps))}catch{stored=false}}
 document.head.insertAdjacentHTML('beforeend',`<style>
 #arc,#arc *{box-sizing:border-box}
 #arc{max-width:1060px;margin:24px auto;text-align:center;color:#372a20;font:16px/1.4 system-ui}
@@ -340,7 +340,7 @@ s+=rect(0,178,400,142,'#dfbd90')+rect(0,224,400,69,'#756d60')+'<path stroke="#ff
 for(let i of [15,375])s+=rect(i,125,7,80,'#664b33')+`<circle cx="${i}" cy="121" r="31" fill="#3c6852"/><circle cx="${i+8}" cy="100" r="23" fill="#62875a"/>`;
 if(!full){
 if(n===2){s+=rect(91,134,221,92,'#bd4633',14)+rect(91,195,221,13,'#f6bf54');for(let i=0;i<6;i++)s+=rect(102+i*34,143,29,39,'#d2ebe0',4);for(let i of [132,271])s+=`<circle cx="${i}" cy="225" r="19" fill="#342e29"/><circle cx="${i}" cy="225" r="8" fill="#eedfc3"/>`}
-if(n===1)s+='<rect x="93" y="32" width="208" height="146" fill="none" stroke="#fff9ea" stroke-width="9" transform="rotate(-7 200 100)"/><circle cx="256" cy="114" r="46" stroke="#332e26" stroke-width="10" fill="#fff6db55"/><path d="M288 148l52 52" stroke="#332e26" stroke-width="17"/>';
+if(n===1)s+='<g transform="rotate(8 200 120)" stroke="#fff8dc" stroke-width="7" fill="none"><rect x="85" y="30" width="230" height="172"/><path d="M200 30v32a18 18 0 1 1 0 36v18h-35a18 18 0 1 0-36 0H85m115 0v22a18 18 0 1 0 0 36v28m0-86h40a18 18 0 1 1 36 0h39"/></g>';
 if(n===0){s+='<g transform="rotate(-9 200 130)">'+rect(126,56,148,148,'#fff2cd',6);for(let i=0;i<9;i++)s+=rect(136+i%3*44,66+Math.floor(i/3)*44,40,40,i%4?'#dab781':'#386550',7);s+='</g>'}
 if(n===3)s+='<path d="M200 212C185 190 138 147 138 106A62 62 0 0 1 262 106C262 147 215 190 200 212" fill="#a33f2f" stroke="#fff0cc" stroke-width="5"/><path d="M200 140L165 106Q157 69 200 91Q243 69 235 106Z" fill="#fff2d5"/>'
 }
@@ -358,11 +358,114 @@ el('nextPlayer').insertAdjacentHTML('beforebegin','<button class="primary" id="t
 el('toArc').onclick=()=>{hide('victory');home()};
 new MutationObserver(()=>{if(!el('victory').hidden)award(0)}).observe(el('victory'),{attributes:true,attributeFilter:['hidden']});
 function wrap(s){a.innerHTML='<div class="play"><button class="alt" id="returnArc">← Arcade</button><h2>'+titles[game]+'</h2>'+s+'</div>';el('returnArc').onclick=home;scrollTo(0,0)}
-const rules=['','Drag the lens across the street or tap a clue. Find litter, noise, a blocked doorway, a traffic jam and a crowd in 45 seconds.','Send 60 visitors in 45 seconds. Each vehicle takes road space until it arrives. Walkers use their own path. Only arrivals count.','Tap red circles to clear rubbish, redirect cars and guide crowds to the shuttle. Keep all three meters above zero for 60 seconds. Each unresolved problem drains its meter.'];
-function intro(i){game=i;wrap(`<p>${rules[i]}</p>${street(i)}<button class="go" id="startArc">Start · ${i===3?60:45}s</button><small>Illustrated simulation · Game values are fictional.</small>`);el('startArc').onclick=start}
+const rules=['','','Send 60 visitors in 45 seconds. Each vehicle takes road space until it arrives. Walkers use their own path. Only arrivals count.','Tap red circles to clear rubbish, redirect cars and guide crowds to the shuttle. Keep all three meters above zero for 60 seconds. Each unresolved problem drains its meter.'];
+const scenes=[
+[12,49,'Little Children on a Bicycle','The mural on Armenian Street','The queue beyond the photo','A single photo takes seconds. A queue can stretch past several doors. Leave space for neighbours to pass.'],
+[16,40,'Chew Jetty','A timber walkway over the water','Visitors share a narrow boardwalk','The jetty is also a neighbourhood. Walk in single file when others need to pass and keep doorways clear.'],
+[9,35,'Armenian Street','A quiet stretch of shophouses','Trishaws, pedestrians and shopfronts','The same street serves many people. Step aside before stopping for a group photo.'],
+[50,53,'Five-foot ways','A sheltered pedestrian route','Parked motorcycles narrow the path','These are two covered walkways in George Town. Keep the path clear for people with strollers or mobility aids.'],
+[20,52,'Weld Quay','A view from Chew Jetty','Crossing the road outside the jetty','The waterfront and its busy entrance tell different stories. Take the bus where possible and use marked crossings.'],
+[45,64,'Rattan craft','Handwoven pieces on display','An artisan weaving by hand','A souvenir starts with skilled work. Ask before photographing craftspeople and buy directly from local makers.']
+];
+const credits={"9":["Philip Mallis","https://commons.wikimedia.org/wiki/File:Lebuh_Armenian_in_central_George_Town%2C_Penang.jpg","2.0"],"12":["Sunway Hotel","https://www.sunwayhotels.com/sunway-georgetown/experiences/penang-street-art"],"16":["tourHQ","https://www.tourhq.com/tours/71718/2-5-hour-private-tour-street-art-in-george-town-penang"],"20":["Cmglee","https://commons.wikimedia.org/wiki/File:Cmglee_Penang_Chew_Jetty_view.jpg","3.0"],"35":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/03/30/tourist-footfall-drops-in-penang"],"40":["Suratman Adi","https://suratman-adi.blogspot.com/2017/08/uniknya-kampung-nelayan-di-penang.html"],"45":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"],"49":["Penang Travel Tips","https://www.penang-traveltips.com/little-children-on-a-bicycle-mural.htm"],"50":["Hike Osuga","https://www.hike-osuga.com/entry/2024/03/14/%E6%9D%B1%E5%8D%97%E3%82%A2%E3%82%B8%E3%82%A2Trip%E2%91%A3"],"52":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/11/18/penang-must-raise-travel-standards"],"53":["Travel 2 Penang","https://travel2penang.org/2018/10/20/walking-through-heritage-xii-five-foot-way/"],"64":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"]};
+let puzzleNo=-1,level=3;
+function puzzle(){
+ game=1;
+ puzzleNo=puzzleNo<0?Math.floor(Math.random()*6):(puzzleNo+1)%6;
+ const [front,reverse,name,first,second,lesson]=scenes[puzzleNo],src=id=>'puzzle/'+id+'.webp';
+ wrap(`<style>
+ #arc #tiles{display:grid;position:absolute;inset:0;touch-action:none;user-select:none}
+ #arc #tiles button{min-width:0;min-height:0;padding:0;border:1px solid #fff9e5;border-radius:0;background-repeat:no-repeat;position:relative}
+ #arc #tiles .pick{box-shadow:inset 0 0 0 4px #ffce51;filter:brightness(1.2);z-index:1}
+ #arc #tiles .target{box-shadow:inset 0 0 0 4px white}
+ #arc #tiles .fixed:after{content:'✓';position:absolute;right:2px;top:2px;background:#25583e;color:white;font:12px/18px system-ui;width:18px;border-radius:100%}
+ #arc #tiles .fixed{cursor:default}
+ #arc #stage{position:relative;margin:10px auto;max-width:100%;aspect-ratio:var(--ratio);width:min(100%, calc(49vh * var(--ratio)));background:#ebdfc9;border:4px solid #fffaee;box-shadow:0 2px 9px #3b251f44}
+ #arc #stage img{width:100%;height:100%;object-fit:contain;display:block}
+ #arc #stage img[hidden],#arc #tiles[hidden]{display:none}
+ #arc #chooseGrid button{padding:9px 14px}
+ #arc #photoInfo a{color:#793c24}
+ #arc #photoInfo{font-size:13px;margin-top:12px}
+ #arc #compare{margin-top:10px}
+ </style><div class="caps">Photo ${puzzleNo+1} / 6 · ${name}</div>
+ <div id="chooseGrid">${[3,4,5].map(n=>`<button class="${n===level?'go':'alt'}" data-grid="${n}">${n} × ${n}</button>`).join('')}</div>
+ <div id="howPuzzle">Tap two pieces to swap, or drag one onto another. Green ticks lock correct pieces.</div>
+ <div id="stage" style="--ratio:1"><img hidden alt=""><div id="tiles"></div></div>
+ <div id="pState" aria-live="polite">Loading photo…</div>
+ <div id="compare"><button class="alt" id="peek" disabled>Peek at photo</button><button class="alt" id="another">Next photo →</button></div>
+ <div id="photoInfo"></div>`);
+ const stage=el('stage'),img=stage.querySelector('img'),grid=el('tiles'),state=el('pState'),info=el('photoInfo'),choices=el('chooseGrid');
+ const credit=id=>{const [label,url,cc]=credits[id];return `<a target="_blank" rel="noopener" href="${url}">${label}</a>`+(cc?` · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/${cc}/">CC BY-SA ${cc}</a> (resized)`:'')};
+ el('another').onclick=puzzle;
+ const face=new Image(),backPhoto=new Image();
+ let pending=false;let order=[],selected=-1,done=false,peek=false,moves=0,drag=null;
+ function show(photo,alt){stage.style.setProperty('--ratio',photo.naturalWidth/photo.naturalHeight);img.src=photo.src;img.alt=alt;img.hidden=false}
+ function flip(reversed){
+ if(!stage.isConnected)return;
+ const photo=reversed?backPhoto:face;
+ if(!photo.naturalWidth){state.textContent='Loading comparison…';backPhoto.onload=()=>flip(true);backPhoto.onerror=()=>{state.textContent='Photo unavailable.';el('compare').innerHTML='<button class="alt" id="reloadPhoto">Retry</button>';el('reloadPhoto').onclick=()=>backPhoto.src=src(reverse)};if(photo.complete)backPhoto.onerror();return}
+ show(photo,reversed?second:first);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{transform:'perspective(800px) rotateY(88deg)'},{transform:'perspective(800px) rotateY(0)'}],{duration:550});
+ state.innerHTML=`<b>${reversed?second:first}</b><p>${lesson}</p>`;
+ el('compare').innerHTML=`<button class="alt" id="turnPhoto">${reversed?'See original':'See other side'} ↔</button><button class="go" id="collectPuzzle">Collect stamp →</button><button class="alt" id="nextScene">Next photo →</button>`;
+ info.innerHTML='Photos · '+credit(front)+' / '+credit(reverse);
+ if(!stamps.includes(1)){pending=stamps.length===3;award(1,true);if(pending)setTimeout(()=>{if(pending&&stage.isConnected){pending=false;postcard()}},4500)}
+ const collect=()=>{pending=false};
+ el('collectPuzzle').textContent=stamps.length===4?'See your postcard →':'Stamp earned · Passport →';
+ el('returnArc').onclick=()=>{if(pending){collect();postcard()}else home()};
+ el('collectPuzzle').onclick=()=>{collect();if(stamps.length===4)postcard();else home()};
+ el('turnPhoto').onclick=()=>flip(!reversed);
+ el('nextScene').hidden=pending;el('nextScene').onclick=puzzle;
+ }
+ function render(){
+ grid.innerHTML='';grid.style.gridTemplateColumns='repeat('+level+',1fr)';grid.style.gridTemplateRows='repeat('+level+',1fr)';
+ let correct=0;
+ order.forEach((tile,pos)=>{
+ const b=document.createElement('button');b.dataset.pos=pos;
+ b.style.backgroundImage='url("'+face.src+'")';b.style.backgroundSize=level*100+'% '+level*100+'%';
+ b.style.backgroundPosition=tile%level*100/(level-1)+'% '+Math.floor(tile/level)*100/(level-1)+'%';
+ b.setAttribute('aria-label','Position '+(pos+1)+', piece '+(tile+1));
+ if(tile===pos){correct++;b.className='fixed';b.setAttribute('aria-disabled','true')}
+ if(pos===selected)b.classList.add('pick');
+ b.onclick=e=>{if(e.detail===0)choose(pos)};
+ grid.append(b)
+ });
+ state.textContent=correct+' / '+order.length+' in place · '+moves+' swaps';
+ if(correct===order.length){
+ done=true;grid.hidden=true;choices.hidden=true;el('howPuzzle').textContent='Solved in '+moves+' swaps · '+first;
+ el('compare').innerHTML='';show(face,first);state.textContent='Turning the photo over…';
+ setTimeout(()=>{if(stage.isConnected)flip(true)},1050)
+ }
+ }
+ function choose(p){
+ if(done||peek||p<0||order[p]===p)return;
+ if(selected<0)selected=p;
+ else{if(p!==selected){[order[p],order[selected]]=[order[selected],order[p]];moves++}selected=-1}
+ render()
+ }
+ function position(e){const b=document.elementFromPoint(e.clientX,e.clientY);return b?.parentElement===grid?Number(b.dataset.pos):-1}
+ grid.onpointerdown=e=>{const p=position(e);if(!e.isPrimary||p<0||order[p]===p)return;drag=p;grid.setPointerCapture(e.pointerId);grid.children[p].classList.add('target')};
+ grid.onpointermove=e=>{if(drag===null)return;const p=position(e);[...grid.children].forEach((b,i)=>b.classList.toggle('target',i===p||i===drag))};
+ grid.onpointercancel=()=>{drag=null;render()};
+ grid.onpointerup=e=>{if(drag===null)return;const p=position(e);if(p!==drag&&p>=0&&order[p]!==p)selected=drag;drag=null;if(p<0||order[p]===p)render();else choose(p)};
+ function shuffle(n){
+ level=n;selected=-1;moves=0;peek=false;img.hidden=true;grid.hidden=false;el('peek').textContent='Peek at photo';
+ [...choices.children].forEach(b=>b.className=Number(b.dataset.grid)===n?'go':'alt');
+ order=Array.from({length:n*n},(_,i)=>i);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*i);[order[i],order[j]]=[order[j],order[i]]}
+ render()
+ }
+ face.onload=()=>{if(!stage.isConnected)return;stage.style.setProperty('--ratio',face.naturalWidth/face.naturalHeight);info.innerHTML='Photo · '+credit(front);
+ el('peek').disabled=false;el('peek').onclick=()=>{peek=!peek;grid.hidden=peek;img.hidden=!peek;if(peek)show(face,first);el('peek').textContent=peek?'Back to puzzle':'Peek at photo'};
+ choices.onclick=e=>{if(e.target.dataset.grid&&!done)shuffle(Number(e.target.dataset.grid))};shuffle(level)};
+ face.onerror=()=>{state.textContent='Photo unavailable. Try the next photo.'};
+ face.src=src(front);backPhoto.src=src(reverse)
+}
+
+function intro(i){if(i===1)return puzzle();game=i;wrap(`<p>${rules[i]}</p>${street(i)}<button class="go" id="startArc">Start · ${i===3?60:45}s</button><small>Illustrated simulation · Game values are fictional.</small>`);el('startArc').onclick=start}
 function end(win,report){
 clearInterval(timer);if(win)award(game);
-wrap(`<div class="seal ${win?'got':''}">${win?medals[game]:'TIME'}</div><h2>${win?'Stamp earned!':'Try again'}</h2><p>${report}</p><p>${['','A photo can hide the impact of a visit. Leave entrances clear and take your litter with you.','A full bus moves more people in less road space. Walk short distances where possible.','Space for residents matters. Visit at quieter times and use shared transport.'][game]}</p><button class="go" id="doneArc">${stamps.length===4?'See your postcard':'Passport · '+stamps.length+'/4'} →</button><button class="alt" id="retryArc">Replay</button>`);el('doneArc').onclick=()=>stamps.length===4?postcard():home();el('retryArc').onclick=start
+wrap(`<div class="seal ${win?'got':''}">${win?medals[game]:'TIME'}</div><h2>${win?'Stamp earned!':'Try again'}</h2><p>${report}</p><p>${['','','A full bus moves more people in less road space. Walk short distances where possible.','Space for residents matters. Visit at quieter times and use shared transport.'][game]}</p><button class="go" id="doneArc">${stamps.length===4?'See your postcard':'Passport · '+stamps.length+'/4'} →</button><button class="alt" id="retryArc">Replay</button>`);el('doneArc').onclick=()=>stamps.length===4?postcard():home();el('retryArc').onclick=start
 }
 function start(){
 let limit=game===3?60:45,begin=performance.now(),tick;
@@ -382,26 +485,13 @@ msg.textContent=trips.length?'Next arrival in '+Math.max(0,Math.ceil((Math.min(.
 buttons.forEach((b,i)=>b.onclick=()=>{let count=Math.min(60-sent,fleet[i][2]);sent+=count;trips.push({i,count,time:performance.now()+fleet[i][4]*1000});draw()});draw();
 tick=t=>{trips=trips.filter(x=>{if(x.time>Math.min(performance.now(),begin+45000))return true;arrived+=x.count;return false});draw();if(arrived===60||t>=45)end(arrived===60,arrived+' of 60 visitors arrived in '+Math.min(45,Math.ceil(t))+' seconds.')}
 }else{
-const hunt=game===1;
-f.innerHTML=(hunt?'':'<div class="strip">Traffic · Cleanliness · Mood</div><div class="strip">'+[0,1,2].map(i=>'<progress max="100" value="100" id="meter'+i+'"></progress>').join('')+'</div>')+'<div class="scene">'+street(game,true)+'</div>';
+f.innerHTML=('<div class="strip">Traffic · Cleanliness · Mood</div><div class="strip">'+[0,1,2].map(i=>'<progress max="100" value="100" id="meter'+i+'"></progress>').join('')+'</div>')+'<div class="scene">'+street(game,true)+'</div>';
 const scene=f.querySelector('.scene'),spots=[[15,66],[43,49],[79,62],[54,83],[77,30],[22,33],[89,84],[33,80],[59,64]];
 let score=0;
 function pin(i,icon,label){
 let b=document.createElement('button');b.className='pin';b.style.left=spots[i][0]+'%';b.style.top=spots[i][1]+'%';b.textContent=icon;b.setAttribute('aria-label',label);scene.append(b);return b
 }
-if(hunt){
-const clues=[['🥤','Litter belongs in a bin.'],['🧳','Luggage blocks a resident’s doorway.'],['👥','A crowd blocks the pavement.'],['🚗','Too many cars clog the street.'],['📢','Loudspeakers disturb neighbours.']];
-scene.style.touchAction='none';
-scene.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:18% 25% 42%;border:4px solid white;box-shadow:0 0 0 400px #3b231c44;pointer-events:none"></div>');
-const lens=document.createElement('div');lens.style.cssText='position:absolute;pointer-events:none;width:24%;aspect-ratio:1;border:4px solid #fff7dc;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #392c20;display:none;backdrop-filter:brightness(1.35)';scene.append(lens);
-const pins=clues.map(([icon,label],i)=>{let b=pin(i,icon,label);b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.classList.add('ok');b.textContent='✓';msg.textContent=label;status.textContent=++score+' / 5 found';if(score===5)end(true,'All five clues found! '+label)};return b});
-status.textContent='0 / 5 found';msg.textContent='Drag or tap to find five problems.';
-scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);scan(e)};
-scene.onpointermove=e=>{if(scene.hasPointerCapture(e.pointerId))scan(e)};
-scene.onpointerup=()=>lens.style.display='none';
-function scan(e){let r=scene.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;lens.style.display='block';lens.style.left=x+'px';lens.style.top=y+'px';pins.forEach((b,i)=>{if(Math.hypot(x-r.width*spots[i][0]/100,y-r.height*spots[i][1]/100)<r.width*.093)b.click()})}
-tick=t=>{if(t>=45)end(false,score+' of 5 clues found.')}
-}else{
+{
 let health=[100,100,100],active=new Map(),next=0,last=0;
 msg.textContent='Tap red circles to solve problems.';
 tick=t=>{
