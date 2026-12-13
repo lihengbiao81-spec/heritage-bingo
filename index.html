@@ -288,7 +288,7 @@ const desc=['Line up three heritage stamps.','Find five problems outside the pos
 const key='penang.arcade.v1', medals=['BINGO','FRAME','TRANSIT','CITY'];
 let stamps=[],timer,game,stored=true;
 try{stamps=JSON.parse(localStorage.getItem(key)||'[]').filter(n=>titles[n]!==undefined)}catch{stored=false}
-function award(n){if(!stamps.includes(n))stamps.push(n);try{localStorage.setItem(key,JSON.stringify(stamps))}catch{stored=false}}
+function award(n){const fresh=!stamps.includes(n);if(fresh)stamps.push(n);if(stamps.length===4){drawOnce();if(fresh)queueMicrotask(()=>{if(!el('victory').hidden)hide('victory');postcard()})}try{localStorage.setItem(key,JSON.stringify(stamps))}catch{stored=false}}
 document.head.insertAdjacentHTML('beforeend',`<style>
 #arc,#arc *{box-sizing:border-box}
 #arc{max-width:1060px;margin:24px auto;text-align:center;color:#372a20;font:16px/1.4 system-ui}
@@ -348,10 +348,10 @@ return `<svg viewBox="0 0 400 ${full?320:244}" aria-hidden="true">${s}</svg>`
 }
 function home(){
 clearInterval(timer);mode(false);document.title='Heritage Arcade | Travel Beyond the Post';
-a.innerHTML=`<div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1><p>Play in any order. Collect four stamps to unlock your postcard.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">Save postcard ↓</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small></div>${stamps.length?'<button class="alt" id="clearPass">New visitor</button>':''}`;
+a.innerHTML=`<div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small></div>${stamps.length?'<button class="alt" id="clearPass">New visitor</button>':''}`;
 a.querySelectorAll('.trip').forEach((b,i)=>b.onclick=()=>i?intro(i):mode(true));
-if(el('post'))el('post').onclick=postcard;
-if(el('clearPass'))el('clearPass').onclick=()=>{if(confirm('Clear all four arcade stamps for the next visitor?')){stamps=[];try{localStorage.removeItem(key)}catch{}hide('victory');reset();home()}}
+if(el('post')){drawOnce();el('post').onclick=postcard}
+if(el('clearPass'))el('clearPass').onclick=()=>{if(confirm('Clear all four arcade stamps for the next visitor?')){stamps=[];chosen=null;try{localStorage.removeItem(drawKey);localStorage.removeItem(key)}catch{}hide('victory');reset();home()}}
 }
 back.onclick=home;
 el('nextPlayer').insertAdjacentHTML('beforebegin','<button class="primary" id="toArc">Collect arcade stamp →</button>');
@@ -362,7 +362,7 @@ const rules=['','Drag the lens across the street or tap a clue. Find litter, noi
 function intro(i){game=i;wrap(`<p>${rules[i]}</p>${street(i)}<button class="go" id="startArc">Start · ${i===3?60:45}s</button><small>Illustrated simulation · Game values are fictional.</small>`);el('startArc').onclick=start}
 function end(win,report){
 clearInterval(timer);if(win)award(game);
-wrap(`<div class="seal ${win?'got':''}">${win?medals[game]:'TIME'}</div><h2>${win?'Stamp earned!':'Try again'}</h2><p>${report}</p><p>${['','A photo can hide the impact of a visit. Leave entrances clear and take your litter with you.','A full bus moves more people in less road space. Walk short distances where possible.','Space for residents matters. Visit at quieter times and use shared transport.'][game]}</p><button class="go" id="doneArc">Passport · ${stamps.length}/4 →</button><button class="alt" id="retryArc">Replay</button>`);el('doneArc').onclick=home;el('retryArc').onclick=start
+wrap(`<div class="seal ${win?'got':''}">${win?medals[game]:'TIME'}</div><h2>${win?'Stamp earned!':'Try again'}</h2><p>${report}</p><p>${['','A photo can hide the impact of a visit. Leave entrances clear and take your litter with you.','A full bus moves more people in less road space. Walk short distances where possible.','Space for residents matters. Visit at quieter times and use shared transport.'][game]}</p><button class="go" id="doneArc">${stamps.length===4?'See your postcard':'Passport · '+stamps.length+'/4'} →</button><button class="alt" id="retryArc">Replay</button>`);el('doneArc').onclick=()=>stamps.length===4?postcard():home();el('retryArc').onclick=start
 }
 function start(){
 let limit=game===3?60:45,begin=performance.now(),tick;
@@ -419,14 +419,106 @@ if(Math.min(...health)<=0||t>=60)end(Math.min(...health)>0,score+' neighbourhood
 }
 timer=setInterval(()=>{let t=(performance.now()-begin)/1000;el('clockArc').textContent=Math.max(0,Math.ceil(limit-t))+'s';tick(t)},100)
 }
+const collection=[
+ ['a0','Cheong Fatt Tze Mansion','The Blue Mansion','#163d70'],
+ ['a1','Chew Jetty','Clan Jetties','#a13929'],
+ ['a3','Penang Town Hall','The Esplanade','#90511c'],
+ ['a4','Kapitan Keling Mosque','Jalan Masjid Kapitan Keling','#155456'],
+ ['b0','Khoo Kongsi','Cannon Square','#833425'],
+ ['b1','Queen Victoria Clock Tower','Light Street','#235479'],
+ ['b2','Pinang Peranakan Mansion','Church Street','#166456'],
+ ['b3','The Old Penang Ferry','Penang Strait','#14475a'],
+ ['b4','Armenian Street','The trishaw ride','#9d3929'],
+ ['b5','Fort Cornwallis','The lighthouse','#335743']
+];
+const drawKey=key+'.postcard';
+let chosen=null;
+function drawOnce(){
+ if(chosen!==null)return chosen;
+ try{const saved=localStorage.getItem(drawKey);if(stamps.length===4&&saved!==null&&/^[0-9]$/.test(saved))return chosen=Number(saved)}catch{}
+ chosen=Math.floor(Math.random()*collection.length);
+ try{localStorage.setItem(drawKey,String(chosen))}catch{stored=false}
+ return chosen
+}
 function postcard(){
-const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1500;
-const c=canvas.getContext('2d'),pic=new Image();
-pic.onload=()=>{c.fillStyle='#fff4da';c.fillRect(0,0,1200,1500);c.drawImage(pic,50,50,1100,671);c.textAlign='center';
-function line(s,y,size,color='#452b19'){c.fillStyle=color;c.font='bold '+size+'px Georgia';c.fillText(s,600,y,1090)}
-line('GEORGE TOWN   ·   PENANG',830,40,'#964934');line('Responsible Traveller',960,96);line('CERTIFICATE',1040,42);medals.forEach((m,i)=>{c.save();c.translate(210+i*260,1210);c.rotate(-.12);c.strokeStyle=c.fillStyle='#396149';c.lineWidth=5;for(let r of [94,103]){c.beginPath();c.arc(0,0,r,0,7);c.stroke()}c.font='bold 32px Georgia';c.fillText(m,0,10);c.restore()});line('Travel Beyond the Post   ·   @usmtbtp',1420,40);
-let link=document.createElement('a');link.href=canvas.toDataURL();link.download='George-Town-Passport.png';link.click()};
-pic.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(street(3).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="244" '))
+ const i=drawOnce(),[file,title,place,ink]=collection[i],number=String(i+1).padStart(2,'0');
+ if(el('souvenir'))return;
+ const dialog=document.createElement('dialog');dialog.id='souvenir';
+ dialog.setAttribute('aria-labelledby','giftTitle');
+ dialog.innerHTML=`<style>
+ #souvenir{box-sizing:border-box;width:min(94vw,445px);max-height:94dvh;overscroll-behavior:contain;background:#fff8e8;color:#382316;text-align:center;padding:15px 16px;border:2px solid #8e623e;border-radius:15px;font:15px/1.38 system-ui;box-shadow:0 15px 60px #0006}
+ #souvenir::backdrop{background:#19251ee0}
+ #souvenir button{font:bold 15px system-ui;cursor:pointer;background:#fff8e8;border:1px solid #355945;border-radius:24px;color:#355945;padding:10px 14px;margin:3px}
+ #souvenir button:disabled{opacity:.5}
+ #souvenir #sendStory{color:white;background:#315b48;width:96%;padding:12px}
+ #souvenir #giftClose{position:absolute;right:6px;top:4px;border:none;font-size:24px;padding:4px 10px}
+ #souvenir #giftTitle{font:bold 25px Georgia;margin:5px auto}
+ #souvenir p{margin:5px auto 8px;max-width:355px;font-size:14px}
+ #souvenir a{font-weight:bold;color:#8d3f2a}
+ #souvenir #giftMsg{font-size:13px;color:#734226}
+ #souvenir #artCard img{width:min(100%,33vh,320px)!important;margin:10px auto!important}
+ </style>
+ <button id="giftClose" aria-label="Close postcard">×</button>
+ <div style="font:bold 12px system-ui;color:#90462d;letter-spacing:1.5px">4 / 4 STAMPS · CARD ${number} / 10</div>
+ <div id="giftTitle">Your George Town postcard</div>
+ <div id="artCard"></div>
+ <strong>Share your find on Instagram</strong>
+ <p>Choose Instagram Stories or add the saved image to your Story. Tap <b>@Mention</b>, type <a href="https://www.instagram.com/usmtbtp/" target="_blank" rel="noopener">@usmtbtp</a> and select our account before posting.</p>
+ <button id="copyTag">Copy @usmtbtp</button><button id="saveArt" disabled>Loading…</button>
+ <button id="sendStory" disabled>Share postcard ↗</button>
+ <div role="status" id="giftMsg"></div>
+ <button id="giftDone" style="border:0;font-size:14px">Back to passport</button>`;
+ document.body.append(dialog);
+ const button=el('saveArt'),frame=el('artCard'),pic=new Image(),share=el('sendStory'),say=el('giftMsg');
+ const close=()=>dialog.close();
+ el('giftDone').onclick=el('giftClose').onclick=close;
+ dialog.onclose=()=>{dialog.remove();home();el('post')?.focus()};
+ dialog.showModal();
+ el('copyTag').onclick=async()=>{
+ try{await navigator.clipboard.writeText('@usmtbtp');say.textContent='Copied! Paste @usmtbtp into the Mention sticker and select our profile.'}
+ catch{say.textContent='Press and hold to copy → @usmtbtp';say.style.userSelect='text'}
+ };
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+ const c=canvas.getContext('2d');
+ pic.onerror=()=>{button.disabled=false;button.textContent='Retry postcard';button.onclick=()=>{dialog.remove();postcard()}};
+ pic.onload=()=>{
+ if(!button.isConnected)return;
+ const paper='#fff4da';
+ c.fillStyle=paper;c.fillRect(0,0,1080,1350);
+ c.fillStyle=ink;c.fillRect(25,25,1030,1300);
+ c.fillStyle=paper;c.fillRect(28,28,1024,1294);
+ function label(str,x,y,font,max,align='left',color=ink){
+ c.fillStyle=color;c.textAlign=align;c.font=font;c.fillText(str,x,y,max)}
+ label('GEORGE TOWN',54,108,'bold 71px Georgia,serif',660);
+ label('P E N A N G',1024,80,'bold 28px Arial,sans-serif',245,'right');
+ label('M A L A Y S I A',1024,112,'22px Arial,sans-serif',245,'right');
+ c.drawImage(pic,53,139,974,974);
+ c.save();c.translate(923,1094);c.rotate(-.18);
+ for(const radius of [90,81]){c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.fillStyle=paper;c.fill();c.strokeStyle=ink;c.lineWidth=radius===90?5:2;c.stroke()}
+ label('PENANG',0,-38,'bold 20px Arial,sans-serif',120,'center');
+ label(number+' / 10',0,13,'bold 41px Georgia,serif',143,'center');
+ label('SERIES 01',0,48,'bold 17px Arial,sans-serif',120,'center');c.restore();
+ label(title,53,1190,'bold 64px Georgia,serif',755);
+ label(place.toUpperCase(),55,1234,'bold 25px Arial,sans-serif',940);
+ c.fillStyle=ink;c.fillRect(54,1253,971,2);
+ label('Travel Beyond the Post   ·   @usmtbtp',55,1297,'italic 31px Georgia,serif',564);
+ label('RESPONSIBLE TRAVELLER',1023,1296,'bold 24px Arial,sans-serif',400,'right');
+ const img=new Image();img.src=canvas.toDataURL('image/png');img.alt='George Town collector postcard '+number+' of 10 — '+title;
+ img.style.cssText='display:block;width:min(94%,360px);height:auto;margin:15px auto;box-shadow:0 5px 18px #47261530';
+ frame.append(img);button.disabled=false;button.textContent='Save PNG ↓';
+ const filename='George-Town-'+number+'-'+title.replaceAll(' ','-')+'.png';
+ button.onclick=()=>{const link=document.createElement('a');link.href=img.src;link.download=filename;link.click();say.textContent='Add the saved image to your Story and tag @usmtbtp.'};
+ canvas.toBlob(blob=>{
+ if(!button.isConnected)return;
+ const file=blob&&window.File?new File([blob],filename,{type:'image/png'}):null;
+ let supported=false;
+ try{supported=!!(file&&navigator.share&&navigator.canShare?.({files:[file]}))}catch{}
+ share.disabled=false;
+ if(!supported){share.textContent='Open Instagram ↗';say.textContent='Save the postcard first, then open Instagram.';share.onclick=()=>window.open('https://www.instagram.com/','_blank','noopener');return}
+ share.onclick=async()=>{try{await navigator.share({files:[file]});say.textContent='Remember to add @usmtbtp with the Mention sticker.'}catch(e){if(e.name!=='AbortError')say.textContent='Save the image, then open Instagram to share it.'}}
+ },'image/png');
+ };
+ pic.src='postcards/'+file+'.webp'
 }
 home()
 })();
