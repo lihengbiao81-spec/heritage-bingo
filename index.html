@@ -367,37 +367,41 @@ const scenes=[
 [45,64,'Rattan craft','Handwoven pieces on display','An artisan weaving by hand','A souvenir starts with skilled work. Ask before photographing craftspeople and buy directly from local makers.']
 ];
 const credits={"9":["Philip Mallis","https://commons.wikimedia.org/wiki/File:Lebuh_Armenian_in_central_George_Town%2C_Penang.jpg","2.0"],"12":["Sunway Hotel","https://www.sunwayhotels.com/sunway-georgetown/experiences/penang-street-art"],"16":["tourHQ","https://www.tourhq.com/tours/71718/2-5-hour-private-tour-street-art-in-george-town-penang"],"35":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/03/30/tourist-footfall-drops-in-penang"],"40":["Suratman Adi","https://suratman-adi.blogspot.com/2017/08/uniknya-kampung-nelayan-di-penang.html"],"45":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"],"49":["Penang Travel Tips","https://www.penang-traveltips.com/little-children-on-a-bicycle-mural.htm"],"50":["Hike Osuga","https://www.hike-osuga.com/entry/2024/03/14/%E6%9D%B1%E5%8D%97%E3%82%A2%E3%82%B8%E3%82%A2Trip%E2%91%A3"],"53":["Travel 2 Penang","https://travel2penang.org/2018/10/20/walking-through-heritage-xii-five-foot-way/"],"64":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"]};
-let puzzleNo=-1,level=3;
+let puzzleNo=-1;
 function puzzle(){
  game=1;
  puzzleNo=puzzleNo<0?Math.floor(Math.random()*scenes.length):(puzzleNo+1)%scenes.length;
  const [front,reverse,name,first,second,lesson]=scenes[puzzleNo],src=id=>'puzzle/'+id+'.webp';
  wrap(`<style>
- #arc #tiles{display:grid;position:absolute;inset:0;touch-action:none;user-select:none}
- #arc #tiles button{min-width:0;min-height:0;padding:0;border:1px solid #fff9e5;border-radius:0;background-repeat:no-repeat;position:relative}
- #arc #tiles .pick{box-shadow:inset 0 0 0 4px #ffce51;filter:brightness(1.2);z-index:1}
- #arc #tiles .target{box-shadow:inset 0 0 0 4px white}
- #arc #tiles .fixed:after{content:'✓';position:absolute;right:2px;top:2px;background:#25583e;color:white;font:12px/18px system-ui;width:18px;border-radius:100%}
- #arc #tiles .fixed{cursor:default}
- #arc #stage{position:relative;margin:10px auto;max-width:100%;aspect-ratio:var(--ratio);width:min(100%, calc(49vh * var(--ratio)));background:#ebdfc9;border:4px solid #fffaee;box-shadow:0 2px 9px #3b251f44}
+ #arc #stage{position:relative;aspect-ratio:var(--ratio);width:min(100%,calc(46vh * var(--ratio)));margin:12px auto;background:#fdf2da;box-shadow:0 0 0 4px #fffaeb,0 0 0 5px #ab8b61,0 6px 16px #41241144}
  #arc #stage img{width:100%;height:100%;object-fit:contain;display:block}
- #arc #stage img[hidden],#arc #tiles[hidden]{display:none}
- #arc #chooseGrid button{padding:9px 14px}
+ #arc #tiles{position:absolute;inset:0}
+ #arc #stage [hidden],#arc #jTray[hidden],#arc #peek[hidden]{display:none}
+ #arc #tiles button,#arc #jTray button{padding:0;margin:0;background:none;border:0;aspect-ratio:1;position:relative;opacity:1;user-select:none;-webkit-tap-highlight-color:transparent}
+ #arc #tiles button{position:absolute;width:33.333333%;height:33.333333%}
+ #arc #tiles canvas,#arc #jTray canvas{position:absolute;pointer-events:none;width:152%;height:152%;left:-26%;top:-26%}
+ #arc #tiles .aim{filter:sepia(1) saturate(3);z-index:1}
+ #arc #tiles .joined{z-index:2;pointer-events:none}
+ #arc #jTray{display:flex;align-items:center;justify-content:center;gap:9%;background:#e8d8b9;border:1px solid #baa37b;border-radius:12px;margin:8px auto;padding:5.5% 1%;box-shadow:inset 0 2px 6px #64482a33}
+ #arc #jTray button{width:15%;touch-action:none;cursor:grab;transition:transform .18s ease;filter:drop-shadow(0 3px 2px #35240d65)}
+ #arc #jTray button:before{content:'';position:absolute;inset:-25%}
+ #arc #jTray .raised{transform:translateY(-8px) scale(1.14);filter:drop-shadow(0 0 2px white) drop-shadow(0 4px 3px #70431c);z-index:3}
+ .jFloat{position:fixed;pointer-events:none;z-index:99999;filter:drop-shadow(0 7px 5px #27130066)}
+ #arc #howPuzzle,#arc #pState{font-size:14px}#arc #pState{font-weight:600;color:#436048}
  #arc #photoInfo a{color:#793c24}
  #arc #photoInfo{font-size:13px;margin-top:12px}
  #arc #compare{margin-top:10px}
  </style><div class="caps">Photo ${puzzleNo+1} / ${scenes.length} · ${name}</div>
- <div id="chooseGrid">${[3,4,5].map(n=>`<button class="${n===level?'go':'alt'}" data-grid="${n}">${n} × ${n}</button>`).join('')}</div>
- <div id="howPuzzle">Tap two pieces to swap, or drag one onto another. Green ticks lock correct pieces.</div>
+ <div id="howPuzzle">Drag a piece into place, or tap a piece and then its spot.</div>
  <div id="stage" style="--ratio:1"><img hidden alt=""><div id="tiles"></div></div>
- <div id="pState" aria-live="polite">Loading photo…</div>
+ <div id="jTray"></div><div id="pState" aria-live="polite">Loading photo…</div>
  <div id="compare"><button class="alt" id="peek" disabled>Peek at photo</button><button class="alt" id="another">Next photo →</button></div>
  <div id="photoInfo"></div>`);
- const stage=el('stage'),img=stage.querySelector('img'),grid=el('tiles'),state=el('pState'),info=el('photoInfo'),choices=el('chooseGrid');
+ const stage=el('stage'),img=stage.querySelector('img'),grid=el('tiles'),state=el('pState'),info=el('photoInfo');
  const credit=id=>{const [label,url,cc]=credits[id];return `<a target="_blank" rel="noopener" href="${url}">${label}</a>`+(cc?` · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/${cc}/">CC BY-SA ${cc}</a> (resized)`:'')};
  el('another').onclick=puzzle;
  const face=new Image(),backPhoto=new Image();
- let pending=false;let order=[],selected=-1,done=false,peek=false,moves=0,drag=null;
+ let pending=false;let done=false,peek=false,drag=null;
  function show(photo,alt){stage.style.setProperty('--ratio',photo.naturalWidth/photo.naturalHeight);img.src=photo.src;img.alt=alt;img.hidden=false}
  function flip(reversed){
  if(!stage.isConnected)return;
@@ -416,47 +420,131 @@ function puzzle(){
  el('turnPhoto').onclick=()=>flip(!reversed);
  el('nextScene').hidden=pending;el('nextScene').onclick=puzzle;
  }
- function render(){
- grid.innerHTML='';grid.style.gridTemplateColumns='repeat('+level+',1fr)';grid.style.gridTemplateRows='repeat('+level+',1fr)';
- let correct=0;
- order.forEach((tile,pos)=>{
- const b=document.createElement('button');b.dataset.pos=pos;
- b.style.backgroundImage='url("'+face.src+'")';b.style.backgroundSize=level*100+'% '+level*100+'%';
- b.style.backgroundPosition=tile%level*100/(level-1)+'% '+Math.floor(tile/level)*100/(level-1)+'%';
- b.setAttribute('aria-label','Position '+(pos+1)+', piece '+(tile+1));
- if(tile===pos){correct++;b.className='fixed';b.setAttribute('aria-disabled','true')}
- if(pos===selected)b.classList.add('pick');
- b.onclick=e=>{if(e.detail===0)choose(pos)};
- grid.append(b)
- });
- state.textContent=correct+' / '+order.length+' in place · '+moves+' swaps';
- if(correct===order.length){
- done=true;grid.hidden=true;choices.hidden=true;el('howPuzzle').textContent='Solved in '+moves+' swaps · '+first;
- el('compare').innerHTML='';show(face,first);state.textContent='Turning the photo over…';
- setTimeout(()=>{if(stage.isConnected)flip(true)},1050)
+ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const tray=el('jTray'),buttons=[],slots=[],bag=[];
+ let active=null,placed=0,busy=false;
+ const W=300,H=300;
+ function shape(i){
+ const path=new Path2D(),x=i%3,y=Math.floor(i/3);
+ path.moveTo(0,0);
+ const vertical=[1,-1,-1,1,1,1],horizontal=[-1,1,-1,1,-1,-1];
+ function side(ax,ay,dx,dy,tab){
+ const pt=(s,t)=>[ax+dx*s-dy*t*tab,ay+dy*s+dx*t*tab];
+ if(tab){
+ path.bezierCurveTo(...pt(16,0),...pt(46,-6),...pt(39,6));
+ path.bezierCurveTo(...pt(23,31),...pt(77,31),...pt(61,6));
+ path.bezierCurveTo(...pt(54,-6),...pt(84,0),...pt(100,0))
+ }else path.lineTo(...pt(100,0))
  }
+ side(0,0,1,0,y?-horizontal[i-3]:0);
+ side(100,0,0,1,x<2?vertical[y*2+x]:0);
+ side(100,100,-1,0,y<2?horizontal[i]:0);
+ side(0,100,0,-1,x?-vertical[y*2+x-1]:0);
+ path.closePath();return path
  }
- function choose(p){
- if(done||peek||p<0||order[p]===p)return;
- if(selected<0)selected=p;
- else{if(p!==selected){[order[p],order[selected]]=[order[selected],order[p]];moves++}selected=-1}
- render()
+ function piece(i,empty){
+ const b=document.createElement('button'),canvas=document.createElement('canvas'),path=shape(i);
+ b.type='button';b.className=empty?'socket':'cut';canvas.width=canvas.height=456;b.append(canvas);
+ const c=canvas.getContext('2d');c.scale(3,3);c.translate(26,26);
+ const x=i%3,y=Math.floor(i/3);
+ c.save();c.clip(path);
+ c.fillStyle='#fff8e7';c.fillRect(-26,-26,152,152);
+ const scale=Math.max(W/face.naturalWidth,H/face.naturalHeight),w=face.naturalWidth*scale,h=face.naturalHeight*scale;
+ c.globalAlpha=empty?.22:1;c.drawImage(face,(W-w)/2-x*100,(H-h)/2-y*100,w,h);
+ c.restore();
+ c.strokeStyle=empty?'#846443a8':'#302617bc';c.lineWidth=empty?1.2:1.65;c.stroke(path);
+ c.save();c.clip(path);c.translate(.9,1.35);c.strokeStyle='#fffbe7b0';c.lineWidth=1.15;c.stroke(path);c.restore();
+ if(empty){b.style.left=x*100/3+'%';b.style.top=y*100/3+'%';b.setAttribute('aria-label','Row '+(y+1)+', column '+(x+1));b.onclick=()=>{if(active!==null)drop(i);else state.textContent='Pick a piece below first.'};grid.append(b);slots.push(b)}
+ else{b.setAttribute('aria-label','Piece '+(i+1));b.dataset.piece=i;buttons.push(b);bag.push(i);bind(b,i)}
+ return b
  }
- function position(e){const b=document.elementFromPoint(e.clientX,e.clientY);return b?.parentElement===grid?Number(b.dataset.pos):-1}
- grid.onpointerdown=e=>{const p=position(e);if(!e.isPrimary||p<0||order[p]===p)return;drag=p;grid.setPointerCapture(e.pointerId);grid.children[p].classList.add('target')};
- grid.onpointermove=e=>{if(drag===null)return;const p=position(e);[...grid.children].forEach((b,i)=>b.classList.toggle('target',i===p||i===drag))};
- grid.onpointercancel=()=>{drag=null;render()};
- grid.onpointerup=e=>{if(drag===null)return;const p=position(e);if(p!==drag&&p>=0&&order[p]!==p)selected=drag;drag=null;if(p<0||order[p]===p)render();else choose(p)};
- function shuffle(n){
- level=n;selected=-1;moves=0;peek=false;img.hidden=true;grid.hidden=false;el('peek').textContent='Peek at photo';
- [...choices.children].forEach(b=>b.className=Number(b.dataset.grid)===n?'go':'alt');
- order=Array.from({length:n*n},(_,i)=>i);
- for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*i);[order[i],order[j]]=[order[j],order[i]]}
- render()
+ function animate(node,frames,ms){
+ return motion?node.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.27,1)'}).finished.catch(()=>{}):Promise.resolve()
  }
- face.onload=()=>{if(!stage.isConnected)return;stage.style.setProperty('--ratio',face.naturalWidth/face.naturalHeight);info.innerHTML='Photo · '+credit(front);
- el('peek').disabled=false;el('peek').onclick=()=>{peek=!peek;grid.hidden=peek;img.hidden=!peek;if(peek)show(face,first);el('peek').textContent=peek?'Back to puzzle':'Peek at photo'};
- choices.onclick=e=>{if(e.target.dataset.grid&&!done)shuffle(Number(e.target.dataset.grid))};shuffle(level)};
+ function select(i){
+ if(active!==null)buttons[active].classList.remove('raised');
+ active=i;if(i!==null)buttons[i].classList.add('raised')
+ }
+ function progress(){state.textContent=placed+' / 9 pieces in place'}
+ function hoverAt(x,y){
+ const r=grid.getBoundingClientRect(),u=(x-r.left)/r.width,v=(y-r.top)/r.height;
+ const n=u>=0&&u<1&&v>=0&&v<1?Math.floor(u*3)+3*Math.floor(v*3):-1;
+ slots.forEach((b,j)=>b.classList.toggle('aim',j===n&&!b.disabled));return n
+ }
+ function lift(b){
+ const r=b.firstChild.getBoundingClientRect(),ghost=document.createElement('canvas');
+ ghost.width=ghost.height=456;ghost.getContext('2d').drawImage(b.firstChild,0,0);
+ ghost.className='jFloat';ghost.style.width=r.width+'px';ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';
+ document.body.append(ghost);b.style.opacity='.16';return ghost
+ }
+ async function drop(target,ghost){
+ if(busy||active===null)return;
+ busy=true;hoverAt(-1,-1);
+ const i=active,b=buttons[i],ok=i===target;
+ ghost=ghost||lift(b);
+ const from=ghost.getBoundingClientRect();
+ select(null);
+ const into=(ok?slots[i]:b).firstChild.getBoundingClientRect();
+ const dx=into.left-from.left,dy=into.top-from.top,scale=into.width/from.width;
+ Object.assign(ghost.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',transform:'none',transformOrigin:'0 0'});
+ const finish='translate('+dx+'px,'+dy+'px) scale('+scale+')';
+ await animate(ghost,[{transform:'none'},{transform:finish}],ok?190:300);
+ ghost.remove();b.style.opacity='';
+ if(!stage.isConnected)return;
+ if(ok){
+ const slot=slots[i];slot.replaceChildren(b.firstChild);slot.disabled=true;slot.classList.add('joined');
+ animate(slot.firstChild,[{scale:'1.09'},{scale:'.975'},{scale:'1'}],260);
+ b.remove();placed++;if(bag.length)tray.append(buttons[bag.pop()]);
+ progress();
+ if(placed===9){
+ done=true;tray.hidden=true;el('peek').hidden=true;el('howPuzzle').textContent='All nine pieces fit!';
+ await animate(grid,[{filter:'brightness(1)'},{filter:'brightness(1.23)'},{filter:'brightness(1)'}],540);
+ if(!stage.isConnected)return;
+ grid.hidden=true;show(face,first);state.textContent=first;
+ setTimeout(()=>{if(stage.isConnected)flip(true)},1200)
+ }
+ }else{
+ state.textContent='Try another spot · '+placed+' / 9';
+ animate(b,[{translate:'-5px'},{translate:'5px'},{translate:'0px'}],230)
+ }
+ busy=false
+ }
+ function bind(b,i){
+ b.onclick=e=>{if(!e.detail&&!busy&&!drag)select(i)};
+ b.onpointerdown=e=>{
+ if(busy||drag||!e.isPrimary||e.button!==0)return;
+ b.setPointerCapture(e.pointerId);select(i);drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+ };
+ b.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+ if(!drag.ghost)drag.ghost=lift(b);
+ const g=drag.ghost,w=grid.clientWidth*1.52/3;
+ Object.assign(g.style,{width:w+'px',left:e.clientX-w/2+'px',top:e.clientY-w/2+'px'});
+ hoverAt(e.clientX,e.clientY)
+ };
+ b.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const g=drag.ghost;drag=null;
+ if(g)drop(hoverAt(e.clientX,e.clientY),g);
+ else state.textContent='Tap the matching space above.'
+ };
+ b.onpointercancel=b.onlostpointercapture=()=>{if(drag){drag.ghost?.remove();drag=null;b.style.opacity='';select(null);hoverAt(-1,-1)}}
+ }
+ face.onload=()=>{
+ if(!stage.isConnected)return;
+ info.innerHTML='Photo · '+credit(front);
+ for(let i=0;i<9;i++){piece(i,true);piece(i,false)}
+ for(let n=8;n>0;n--){const k=Math.floor(Math.random()*(n+1));[bag[n],bag[k]]=[bag[k],bag[n]]}
+ for(let n=0;n<4;n++){const b=buttons[bag.pop()];tray.append(b);animate(b,[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],220+n*55)}
+ progress();
+ el('peek').disabled=false;el('peek').onclick=()=>{
+ if(done||busy||drag)return;
+ peek=!peek;grid.hidden=peek;img.hidden=!peek;tray.inert=peek;
+ if(peek){img.style.objectFit='cover';img.src=face.src;img.alt=first}else img.style.objectFit='contain';
+ el('peek').textContent=peek?'Back to puzzle':'Peek at photo'
+ }
+ };
  face.onerror=()=>{state.textContent='Photo unavailable. Try the next photo.'};
  face.src=src(front);backPhoto.src=src(reverse)
 }
