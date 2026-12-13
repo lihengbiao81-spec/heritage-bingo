@@ -366,12 +366,12 @@ const scenes=[
 [50,53,'Five-foot ways','A sheltered pedestrian route','Parked motorcycles narrow the path','These are two covered walkways in George Town. Keep the path clear for people with strollers or mobility aids.'],
 [45,64,'Rattan craft','Handwoven pieces on display','An artisan weaving by hand','A souvenir starts with skilled work. Ask before photographing craftspeople and buy directly from local makers.']
 ];
-const credits={"9":["Philip Mallis","https://commons.wikimedia.org/wiki/File:Lebuh_Armenian_in_central_George_Town%2C_Penang.jpg","2.0"],"12":["Sunway Hotel","https://www.sunwayhotels.com/sunway-georgetown/experiences/penang-street-art"],"16":["tourHQ","https://www.tourhq.com/tours/71718/2-5-hour-private-tour-street-art-in-george-town-penang"],"35":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/03/30/tourist-footfall-drops-in-penang"],"40":["Suratman Adi","https://suratman-adi.blogspot.com/2017/08/uniknya-kampung-nelayan-di-penang.html"],"45":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"],"49":["Penang Travel Tips","https://www.penang-traveltips.com/little-children-on-a-bicycle-mural.htm"],"50":["Hike Osuga","https://www.hike-osuga.com/entry/2024/03/14/%E6%9D%B1%E5%8D%97%E3%82%A2%E3%82%B8%E3%82%A2Trip%E2%91%A3"],"53":["Travel 2 Penang","https://travel2penang.org/2018/10/20/walking-through-heritage-xii-five-foot-way/"],"64":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"]};
+const credits={"9":["Philip Mallis","https://commons.wikimedia.org/wiki/File:Lebuh_Armenian_in_central_George_Town%2C_Penang.jpg","2.0"],"12":["Sunway Hotel","https://www.sunwayhotels.com/sunway-georgetown/experiences/penang-street-art"],"16":["tourHQ","https://www.tourhq.com/tours/71718/2-5-hour-private-tour-street-art-in-george-town-penang"],"35":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/03/30/tourist-footfall-drops-in-penang"],"40":["Suratman Adi","https://suratman-adi.blogspot.com/2017/08/uniknya-kampung-nelayan-di-penang.html"],"45":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"],"49":["Exhibition collection"],"50":["Hike Osuga","https://www.hike-osuga.com/entry/2024/03/14/%E6%9D%B1%E5%8D%97%E3%82%A2%E3%82%B8%E3%82%A2Trip%E2%91%A3"],"53":["Travel 2 Penang","https://travel2penang.org/2018/10/20/walking-through-heritage-xii-five-foot-way/"],"64":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"]};
 let puzzleNo=-1;
 function puzzle(){
  game=1;
  puzzleNo=puzzleNo<0?Math.floor(Math.random()*scenes.length):(puzzleNo+1)%scenes.length;
- const [front,reverse,name,first,second,lesson]=scenes[puzzleNo],src=id=>'puzzle/'+id+'.webp';
+ const [front,reverse,name,first,second,lesson]=scenes[puzzleNo],src=id=>id===49?'puzzle/mural-queue.webp':'puzzle/'+id+'.webp';
  wrap(`<style>
  #arc #stage{position:relative;aspect-ratio:var(--ratio);width:min(100%,calc(46vh * var(--ratio)));margin:12px auto;background:#fdf2da;box-shadow:0 0 0 4px #fffaeb,0 0 0 5px #ab8b61,0 6px 16px #41241144}
  #arc #stage img{width:100%;height:100%;object-fit:contain;display:block}
@@ -398,7 +398,7 @@ function puzzle(){
  <div id="compare"><button class="alt" id="peek" disabled>Peek at photo</button><button class="alt" id="another">Next photo →</button></div>
  <div id="photoInfo"></div>`);
  const stage=el('stage'),img=stage.querySelector('img'),grid=el('tiles'),state=el('pState'),info=el('photoInfo');
- const credit=id=>{const [label,url,cc]=credits[id];return `<a target="_blank" rel="noopener" href="${url}">${label}</a>`+(cc?` · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/${cc}/">CC BY-SA ${cc}</a> (resized)`:'')};
+ const credit=id=>{const [label,url,cc]=credits[id];if(!url)return label;return `<a target="_blank" rel="noopener" href="${url}">${label}</a>`+(cc?` · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/${cc}/">CC BY-SA ${cc}</a> (resized)`:'')};
  el('another').onclick=puzzle;
  const face=new Image(),backPhoto=new Image();
  let pending=false;let done=false,peek=false,drag=null;
