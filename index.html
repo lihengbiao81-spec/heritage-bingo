@@ -364,14 +364,13 @@ const scenes=[
 [16,40,'Chew Jetty','A timber walkway over the water','Visitors share a narrow boardwalk','The jetty is also a neighbourhood. Walk in single file when others need to pass and keep doorways clear.'],
 [9,35,'Armenian Street','A quiet stretch of shophouses','Trishaws, pedestrians and shopfronts','The same street serves many people. Step aside before stopping for a group photo.'],
 [50,53,'Five-foot ways','A sheltered pedestrian route','Parked motorcycles narrow the path','These are two covered walkways in George Town. Keep the path clear for people with strollers or mobility aids.'],
-[20,52,'Weld Quay','A view from Chew Jetty','Crossing the road outside the jetty','The waterfront and its busy entrance tell different stories. Take the bus where possible and use marked crossings.'],
 [45,64,'Rattan craft','Handwoven pieces on display','An artisan weaving by hand','A souvenir starts with skilled work. Ask before photographing craftspeople and buy directly from local makers.']
 ];
-const credits={"9":["Philip Mallis","https://commons.wikimedia.org/wiki/File:Lebuh_Armenian_in_central_George_Town%2C_Penang.jpg","2.0"],"12":["Sunway Hotel","https://www.sunwayhotels.com/sunway-georgetown/experiences/penang-street-art"],"16":["tourHQ","https://www.tourhq.com/tours/71718/2-5-hour-private-tour-street-art-in-george-town-penang"],"20":["Cmglee","https://commons.wikimedia.org/wiki/File:Cmglee_Penang_Chew_Jetty_view.jpg","3.0"],"35":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/03/30/tourist-footfall-drops-in-penang"],"40":["Suratman Adi","https://suratman-adi.blogspot.com/2017/08/uniknya-kampung-nelayan-di-penang.html"],"45":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"],"49":["Penang Travel Tips","https://www.penang-traveltips.com/little-children-on-a-bicycle-mural.htm"],"50":["Hike Osuga","https://www.hike-osuga.com/entry/2024/03/14/%E6%9D%B1%E5%8D%97%E3%82%A2%E3%82%B8%E3%82%A2Trip%E2%91%A3"],"52":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/11/18/penang-must-raise-travel-standards"],"53":["Travel 2 Penang","https://travel2penang.org/2018/10/20/walking-through-heritage-xii-five-foot-way/"],"64":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"]};
+const credits={"9":["Philip Mallis","https://commons.wikimedia.org/wiki/File:Lebuh_Armenian_in_central_George_Town%2C_Penang.jpg","2.0"],"12":["Sunway Hotel","https://www.sunwayhotels.com/sunway-georgetown/experiences/penang-street-art"],"16":["tourHQ","https://www.tourhq.com/tours/71718/2-5-hour-private-tour-street-art-in-george-town-penang"],"35":["Chan Boon Kai / The Star","https://www.thestar.com.my/metro/metro-news/2026/03/30/tourist-footfall-drops-in-penang"],"40":["Suratman Adi","https://suratman-adi.blogspot.com/2017/08/uniknya-kampung-nelayan-di-penang.html"],"45":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"],"49":["Penang Travel Tips","https://www.penang-traveltips.com/little-children-on-a-bicycle-mural.htm"],"50":["Hike Osuga","https://www.hike-osuga.com/entry/2024/03/14/%E6%9D%B1%E5%8D%97%E3%82%A2%E3%82%B8%E3%82%A2Trip%E2%91%A3"],"53":["Travel 2 Penang","https://travel2penang.org/2018/10/20/walking-through-heritage-xii-five-foot-way/"],"64":["Buletin Mutiara","https://www.buletinmutiara.com/modest-demand-for-rattan-furniture-business/"]};
 let puzzleNo=-1,level=3;
 function puzzle(){
  game=1;
- puzzleNo=puzzleNo<0?Math.floor(Math.random()*6):(puzzleNo+1)%6;
+ puzzleNo=puzzleNo<0?Math.floor(Math.random()*scenes.length):(puzzleNo+1)%scenes.length;
  const [front,reverse,name,first,second,lesson]=scenes[puzzleNo],src=id=>'puzzle/'+id+'.webp';
  wrap(`<style>
  #arc #tiles{display:grid;position:absolute;inset:0;touch-action:none;user-select:none}
@@ -387,7 +386,7 @@ function puzzle(){
  #arc #photoInfo a{color:#793c24}
  #arc #photoInfo{font-size:13px;margin-top:12px}
  #arc #compare{margin-top:10px}
- </style><div class="caps">Photo ${puzzleNo+1} / 6 · ${name}</div>
+ </style><div class="caps">Photo ${puzzleNo+1} / ${scenes.length} · ${name}</div>
  <div id="chooseGrid">${[3,4,5].map(n=>`<button class="${n===level?'go':'alt'}" data-grid="${n}">${n} × ${n}</button>`).join('')}</div>
  <div id="howPuzzle">Tap two pieces to swap, or drag one onto another. Green ticks lock correct pieces.</div>
  <div id="stage" style="--ratio:1"><img hidden alt=""><div id="tiles"></div></div>
