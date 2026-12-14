@@ -37,9 +37,21 @@ button,a,summary,.pin,.paper svg{touch-action:manipulation;-webkit-tap-highlight
 .pin[data-landmark]:focus-visible .locator path:first-of-type{stroke:#f4b321;stroke-width:4}
 @media(hover:none){.pin[data-landmark]:hover:not(:focus-visible) .locator path:first-of-type{stroke:#fffdf4}}
  .minorStop,.vehicle{cursor:pointer}.minorStop:hover circle:last-child,.minorStop.selected circle:last-child,.minorStop:focus-visible circle:last-child{fill:#ffcc50;stroke-width:2;r:4px}.busnote{padding:9px 12px;background:#f0ead6;border-radius:12px;font-size:13px;margin:8px 0}.vehicle:focus-visible rect,.vehicle:hover rect{stroke-width:3}
+.paper{isolation:isolate}@media(max-width:949px){.paper{position:relative}}.paper>svg{aspect-ratio:1;touch-action:none;cursor:default}.paper>svg.magnified{cursor:grab}.paper>svg.magnified:active{cursor:grabbing}
+.paper .locator>path,.paper .locator>circle{transform-box:view-box}
+.paper .pin[data-landmark]{transform-box:fill-box;transform-origin:50% 93%;transform:scale(var(--pinScale))}
+.paper .minorStop{transform-box:fill-box;transform-origin:center;transform:scale(var(--dotScale))}
+.paper .vehicle>*{transform-origin:0 0;transform:scale(var(--pinScale))}
+.paper .leg,.paper .busKey{transform:scale(var(--labelScale))}
+.minorStop,.vehicle{cursor:pointer}
+.zoomTools{position:absolute;bottom:9px;right:9px;display:grid;background:#fffbef;border:1px solid #866b48;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #112a2930}
+.zoomTools button{height:40px;width:41px;display:grid;place-items:center;font:24px/1 Arial;color:#143d36}
+.zoomTools button+button{border-top:1px solid #d8cdb8}.zoomTools button:disabled{color:#b1afa2}.zoomTools button:enabled:hover{background:#ffe8ba}
+.zoomTools button:focus-visible{outline:2px solid #a73d23;outline-offset:-3px}
+@media(max-width:650px){.zoomTools{display:flex;bottom:6px;right:6px}.zoomTools button{width:37px;height:36px}.zoomTools button+button{border-top:0;border-left:1px solid #d8cdb8}}
 </style><body id="home"><header><a class="brand" href="#home" aria-label="Travel Beyond the Post home"></a><div id="menu" role="navigation" aria-label="Main"><a href="#home">Home</a><a href="#board" >Routes</a><a href="#explore">Explore</a><a href="#info">Bus Guide</a><a href="#about">About</a></div><button id="search" aria-label="Search attractions" onclick="visit('explore');document.getElementById('query').focus({preventScroll:true})"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button><button id="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button></header>
 <div id="hero"><div class="sky"></div><div class="copy"><h1>Explore George Town,<br>One Bus Ride at a Time.</h1><p>A student guide from USM to Penang’s UNESCO World Heritage city by Rapid Penang.</p><div class="actions"><a href="#board" >Explore Routes　→</a><a href="#info">Bus Guide</a></div></div></div>
-<div id="front"></div><main><div id="board"><h2>George Town Heritage Routes</h2><p>Select a pin for photos and directions.</p><div id="filters"></div><div id="viewer" class="inside"></div></div>
+<div id="front"></div><main><div id="board"><h2>George Town Heritage Routes</h2><p>Select a pin for photos. Pinch or scroll to zoom, then drag to move.</p><div id="filters"></div><div id="viewer" class="inside"></div></div>
 <div id="info"><small>Rapid Penang　/　Bus guide</small><h2>From campus to the old town</h2><p>Start at <b>USM (Jalan Sungai Dua)</b>. Board <b>303 towards Jeti / Weld Quay</b>. Choose your drop-off below to open the bus map and stop list.</p><div id="rides"></div><p>For the trip home, look for <b>303 towards Bukit Gedung</b> and get off at USM. Check departures before you travel.</p><a href="https://busminute.com/malaysia/penang/lines/303-rapid-penang/" target="_blank">303 timetable ↗</a>　<a href="https://busminute.com/malaysia/penang/lines/cat-rapid-penang/" target="_blank">Free CAT timetable ↗</a></div>
 <div id="explore"><h2>Explore George Town</h2><input type="search" id="query" placeholder="Search 12 places…" aria-label="Find a place" oninput="gallery(this.value)"><div id="gallery"></div></div>
 <footer id="about"><h2>Travel Beyond the Post</h2><p>Three walks for USM students who want to see more of George Town by bus. Walk in small groups, leave doorways clear and ask before photographing residents.</p><p>Suggested walks follow mapped streets. Check signs, crossings and visitor access locally. Bus routes use Prasarana’s December 2026 schedule.</p><details><summary>Photography & map credits</summary><p>Photos via Wikimedia Commons, resized for the web. Each photo retains its linked licence. Some previews show a cropped view.</p><div id="credits"></div><p>Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · OpenFreeMap / OpenMapTiles · <a href="https://developer.data.gov.my/realtime-api/gtfs-static">Prasarana GTFS</a></p></details></footer></main>
@@ -160,8 +172,8 @@ pins.forEach(([x,y],j)=>{
 let [u,v]=centers[j],item=steps[j],chosen=active===j,ink=chosen?c:'#183c38',fg=chosen?'white':ink;
 let w=Math.max(112,item.short.length*10.4+24,item.action.length*8.5+18),h=52;
 u=Math.max(w/2+6,Math.min(474-w/2,u));
-leaders+=path('M'+x+' '+y+'L'+u+' '+v,'#fff8e8',6)+path('M'+x+' '+y+'L'+u+' '+v,ink,2.5);
-labels+=`<g class="pin" tabindex="0" role="button" aria-pressed="${chosen}" aria-label="${item.action} ${item.name}" onclick="pick(${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pick(${j})}"><circle cx="${x}" cy="${y}" r="18" fill="transparent"/>${chosen?'<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+c+'" opacity=".26"/>':''}<circle cx="${x}" cy="${y}" r="${chosen?11:7}" fill="${ink}" stroke="#fffaf0" stroke-width="3"/><rect x="${u-w/2}" y="${v-h/2}" width="${w}" height="${h}" rx="11" fill="${chosen?ink:'#fff9e9'}" stroke="${ink}" stroke-width="2.5"/><text text-anchor="middle" fill="${fg}" font-family="Arial,sans-serif" font-weight="bold"><tspan x="${u}" y="${v-5}" font-size="14">${item.action.toUpperCase()}</tspan><tspan x="${u}" y="${v+16}" font-size="18">${item.short}</tspan></text></g>`
+leaders+=`<g class="leg" style="transform-origin:${x}px ${y}px">`+path('M'+x+' '+y+'L'+u+' '+v,'#fff8e8',6)+path('M'+x+' '+y+'L'+u+' '+v,ink,2.5)+'</g>';
+labels+=`<g class="pin busKey" style="transform-origin:${x}px ${y}px" tabindex="0" role="button" aria-pressed="${chosen}" aria-label="${item.action} ${item.name}" onclick="pick(${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pick(${j})}"><circle cx="${x}" cy="${y}" r="18" fill="transparent"/>${chosen?'<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+c+'" opacity=".26"/>':''}<circle cx="${x}" cy="${y}" r="${chosen?11:7}" fill="${ink}" stroke="#fffaf0" stroke-width="3"/><rect x="${u-w/2}" y="${v-h/2}" width="${w}" height="${h}" rx="11" fill="${chosen?ink:'#fff9e9'}" stroke="${ink}" stroke-width="2.5"/><text text-anchor="middle" fill="${fg}" font-family="Arial,sans-serif" font-weight="bold"><tspan x="${u}" y="${v-5}" font-size="14">${item.action.toUpperCase()}</tspan><tspan x="${u}" y="${v+16}" font-size="18">${item.short}</tspan></text></g>`
 });
 cities+=leaders+labels;
 let drawing=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" style="background:#efddbb;stroke-linejoin:round;stroke-linecap:round" aria-label="${city?'Heritage walk':ret?'Return journey':'Outbound journey'}"><defs><pattern id="sea" width="30" height="14" patternUnits="userSpaceOnUse"><rect width="30" height="14" fill="#9dd6cf"/><path d="M0 6q7 -5 15 0t15 0" fill="none" stroke="#75bcb5" stroke-width="1"/></pattern></defs>
@@ -313,4 +325,79 @@ document.addEventListener('pointerdown',hideBubble,true);
 document.addEventListener('keydown',hideBubble,true);
 window.addEventListener('scroll',hideBubble,true);
 window.addEventListener('resize',hideBubble);
-</script></body></html>
+</script><script>
+let camera={key:'',z:1,x:0,y:0};
+function mountZoom(){
+ const frame=document.querySelector('#viewer .paper'),svg=frame?.querySelector('svg');
+ if(!svg||svg.dataset.ready)return;
+ svg.dataset.ready='yes';
+ const key=stage===0?'walk':route+'-'+stage;
+ if(camera.key!==key)camera={key,z:1,x:0,y:0};
+ const cam=camera,points=new Map(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ svg.setAttribute('tabindex','0');
+ const tools=document.createElement('div');tools.className='zoomTools';
+ tools.innerHTML='<button aria-label="Zoom in" title="Zoom in">+</button><button aria-label="Zoom out" title="Zoom out">−</button><button title="Reset map" aria-label="Reset map">↺</button>';
+ frame.append(tools);
+ const [plus,minus,reset]=tools.children;
+ function render(){
+  const size=480/cam.z;
+  cam.x=clamp(cam.x,0,480-size);cam.y=clamp(cam.y,0,480-size);
+  svg.setAttribute('viewBox',[cam.x,cam.y,size,size].join(' '));
+  svg.style.setProperty('--pinScale',Math.min(1,1.25/cam.z));
+  svg.style.setProperty('--dotScale',Math.min(1,2/cam.z));
+  svg.style.setProperty('--labelScale',Math.min(1,1.15/cam.z));
+  svg.classList.toggle('magnified',cam.z>1);
+  plus.disabled=cam.z>=8;minus.disabled=cam.z<=1;
+  hideBubble();
+ }
+ function zoom(z,a=240,b=240,m=a,n=b){
+  z=clamp(z,1,8);
+  cam.x+=a/cam.z-m/z;cam.y+=b/cam.z-n/z;cam.z=z;render()
+ }
+ plus.onclick=()=>zoom(cam.z*1.5);minus.onclick=()=>zoom(cam.z/1.5);reset.onclick=()=>zoom(1);
+ const position=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)*480/r.width,(e.clientY-r.top)*480/r.height]};
+ svg.addEventListener('wheel',e=>{
+  if(!e.deltaY)return;
+  if(!e.ctrlKey&&((cam.z===1&&e.deltaY>0)||(cam.z===8&&e.deltaY<0)))return;
+  e.preventDefault();zoom(cam.z*Math.exp(clamp(-e.deltaY*(e.deltaMode?.06:.0035),-.5,.5)),...position(e))
+ },{passive:false});
+ let dragged=false,lastTap=null,start,previous;
+ function geometry(){
+  const [a,b]=points.values();
+  return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]:[...a,1]
+ }
+ svg.addEventListener('pointerdown',e=>{
+  if(e.button!==0||points.size>=2)return;
+  if(!points.size){dragged=false;start=position(e)}
+  points.set(e.pointerId,position(e));previous=geometry();
+  if(points.size===2){dragged=true;lastTap=null}
+ });
+ svg.addEventListener('pointermove',e=>{
+  if(!points.has(e.pointerId))return;
+  const p=position(e);points.set(e.pointerId,p);
+  if(!dragged&&Math.hypot(start[0]-p[0],start[1]-p[1])<6)return;
+  dragged=true;svg.setPointerCapture(e.pointerId);
+  const g=geometry();zoom(cam.z*g[2]/previous[2],previous[0],previous[1],g[0],g[1]);previous=g
+ });
+ function release(e){
+  if(e.type==='lostpointercapture'&&e.target!==svg)return; if(!points.delete(e.pointerId))return;
+  if(points.size){previous=geometry();return}
+  if(dragged||e.type!=='pointerup'||e.target.closest('[role=button]')){lastTap=null;return}
+  const [a,b]=position(e);
+  if(lastTap&&e.timeStamp-lastTap.t<340&&Math.hypot(lastTap.a-a,lastTap.b-b)<30){zoom(cam.z*2,a,b);lastTap=null}
+  else lastTap={a,b,t:e.timeStamp}
+ }
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(event,release);
+ svg.addEventListener('pointerleave',e=>{if(!svg.hasPointerCapture(e.pointerId))points.delete(e.pointerId)});
+ svg.addEventListener('click',e=>{if(dragged&&e.detail){e.preventDefault();e.stopImmediatePropagation()}},true);
+ svg.addEventListener('keydown',e=>{
+  const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(e.key==='+'||e.key==='=')plus.click();else if(e.key==='-')minus.click();else if(e.key==='0')reset.click();
+  else if(moves[e.key]){let [dx,dy]=moves[e.key];cam.x+=dx*60/cam.z;cam.y+=dy*60/cam.z;render()}else return;e.preventDefault()
+ });
+ render()
+}
+mountZoom();
+new MutationObserver(mountZoom).observe(document.getElementById('viewer'),{childList:true,subtree:true});
+</script>
+</body></html>
