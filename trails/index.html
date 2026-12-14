@@ -130,7 +130,15 @@ button:enabled:active,.igbutton:active,#hero a:active{scale:.97}
 .tinyArcade .stick{transform-origin:24px 54px;animation:joystickTilt 1.55s ease-in-out infinite}
 .tinyArcade span,.tinyArcade svg{transition:opacity .18s,scale .2s,rotate .2s}
 .tinyArcade:is(:hover,:focus-visible) svg{scale:1.06;rotate:4deg}}
-.waterMode{display:flex;gap:6px;margin-top:9px}.waterMode button{flex:1;border:1px solid var(--c);border-radius:20px;font:bold 13px Arial;color:var(--c);background:#fffaf0;min-height:40px;padding:4px}.waterMode button+button{flex:1.5}.waterMode button[aria-pressed=true]{background:var(--c);color:white}.waterMode b{background:#ffe4a7;color:#723119;border-radius:6px;font-size:10px;padding:3px}.dashKey{display:inline-block;width:24px;border-top:3px dashed #a33618;vertical-align:middle}.catGuide{padding:12px 14px;margin:12px 0;background:#ffefd5;border-left:4px solid #a33618;border-radius:10px;font-size:14px}.catGuide b{color:#923015}.catGuide div{font-weight:bold;margin:4px 0}.catGuide small{display:block;font-size:12px;margin-top:4px}
+.waterMode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 0;border-bottom:1px solid #cfc6ac}
+.waterMode button{display:flex;justify-content:center;align-items:center;gap:7px;min-height:44px;padding:0 3px;position:relative;text-align:center;font:bold 14px/1.2 Arial,sans-serif;color:#565e5a;background:transparent;border:0;border-radius:0;white-space:nowrap}
+.waterMode button svg{flex:none;width:18px;height:18px;margin:0}
+.waterMode button[aria-pressed=true]{color:var(--c)}
+.waterMode button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;left:9%;right:9%;height:3px;background:currentColor;border-radius:3px}
+.waterMode+.hint{display:flex;align-items:center;justify-content:center;gap:7px;min-height:22px;margin:7px 0;font:13px/1.35 Arial,sans-serif}
+.walkKey{width:22px;border-top:3px solid var(--c)}
+.waterMode+.hint .dashKey{margin-left:9px}
+.dashKey{display:inline-block;width:24px;border-top:3px dashed #a33618;vertical-align:middle}.catGuide{padding:12px 14px;margin:12px 0;background:#ffefd5;border-left:4px solid #a33618;border-radius:10px;font-size:14px}.catGuide b{color:#923015}.catGuide div{font-weight:bold;margin:4px 0}.catGuide small{display:block;font-size:12px;margin-top:4px}
 header #search{appearance:none;-webkit-appearance:none;flex:0 0 44px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
 header #search svg{width:22px;height:22px}
 #menu a{white-space:nowrap}
@@ -408,7 +416,7 @@ function waterfrontNote(n){
  return n===1?'Walk south to Tan Jetty. Then retrace your steps to Terminal A Weld Quay for the free CAT. Stay on public paths.':'From Balai Polis Lebuh Pantai, walk towards the Queen Victoria Memorial Clock Tower, then follow the signs to Fort Cornwallis.'
 }
 function waterfrontSwitch(){
- return `<div class="waterMode" role="group" aria-label="Waterfront travel mode"><button aria-pressed="${!useCat}" onclick="setMode(false)">Walk only</button><button aria-pressed="${useCat}" onclick="setMode(true)">Bus + Walk <b>FREE CAT</b></button></div>`
+ return `<div class="waterMode" role="group" aria-label="Waterfront travel mode"><button aria-pressed="${!useCat}" onclick="setMode(false)"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-4 5-2 4 5 4 1M12 7l-2 7 5 3 2 5M10 14l-2 5-4 3"/></svg>Walk only</button><button aria-pressed="${useCat}" onclick="setMode(true)">${ico(3)}Bus + Walk</button></div>`
 }
 let lastPlace=-1,route=0,stage=1,active=0;
 function journey(i,m){
@@ -451,7 +459,7 @@ let more=m===1?bus(i?out:out.slice(0,25),'303','Jeti / Weld Quay',i?[0,22,33]:[0
 let advance=m===0&&active===4?'Return bus · '+list[5].short:next?next.action+' · '+next.short:m===1?'Start the walk':m===0?'Board return bus':'Choose another trail';
 document.getElementById('viewer').innerHTML=`<div class="lineTitle"><button onclick="openRoute(-1)">All trails</button>${routes[i][0]}</div><div class="switcher">${[1,0,2].map(s=>`<button aria-pressed="${m===s}" onclick="switchTo(${s})">${['Explore Trail','From USM','To USM'][s]}</button>`).join('')}</div>
 ${i===1&&m===0?waterfrontSwitch():''}
-<div class="hint">${mixed()?'Solid · Walk　<span class="dashKey"></span> Free CAT · 1 stop':m===0?'Select a pin to explore.':'Select a main stop for boarding instructions.'}</div>
+<div class="hint">${mixed()?'<span class="walkKey"></span>Walk<span class="dashKey"></span>Free CAT · 1 stop':i===1&&m===0?'Bus + Walk includes a free CAT ride.':m===0?'Select a pin to explore.':'Select a main stop for boarding instructions.'}</div>
 <div class="paper">${m===0?cityMap():chart(i,m)}</div>${mixed()?'<div class="catGuide"><b>After Tan Jetty · Free CAT</b><div>Terminal A Weld Quay → Balai Polis Lebuh Pantai</div>Walk back to Terminal A, ride one stop, then walk to Fort Cornwallis. If the wait is long, walking may be quicker.<small id="liveState">Checking bus positions…</small><small id="stopReadout" aria-live="polite"></small></div>':m===0?'':`<div class="busnote"><b id="liveState">Checking bus positions…</b><div id="stopReadout">Small dots show stops. Tap a bus for its direction and report time.</div></div>`}
 ${m===0&&active>0&&active<5?`<button class="spot" onclick="showPlace(${i*4+active-1})">${photo(i*4+active-1)}<b>Photo & official guide ↗</b></button>`:m===0?row(i):''}<div class="focus" aria-live="polite"><small>${sel.action}</small><h3>${m===0&&active>=1&&active<=4?landmark(i*4+active-1):''}${sel.name}</h3><p>${sel.info}</p>${sel.href?link(sel.href,sel.cta):''}</div>
 <div class="steer"><button ${m===1&&!active?'disabled':''} onclick="moveByStep(-1)">← Back</button><button onclick="moveByStep(1)">${advance} →</button></div>
