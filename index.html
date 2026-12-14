@@ -481,24 +481,15 @@ header.insertAdjacentHTML('afterend','<div id="arc"></div><button id="arcBack">â
 const a=el('arc'),back=el('arcBack'),board=[...main.children].filter(x=>![header,a,back].includes(x));
 function mode(bingo){board.forEach(x=>x.style.display=bingo?'':'none');header.querySelector('.mast-actions').style.display=bingo?'':'none';back.style.display=bingo?'':'none';a.style.display=bingo?'none':'';scrollTo(0,0)}
 const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`;
-function street(n,full=false){
-let s=rect(0,0,400,320,['#97c4bc','#f1bc87','#98c9d4','#e0aa85'][n])+'<circle cx="310" cy="46" r="35" fill="#fff1b1"/><path fill="#638875" d="M0 96Q80 -5 211 92Q300 4 400 69V160H0Z"/>';
-for(let i=0;i<5;i++){
-let x=i*80,y=60+(i%3)*10;
-s+=rect(x,y,79,118,'#ffeecc')+rect(x,y,79,65,['#bd6246','#e0a549','#75a699','#e49271','#e8c479'][(i+n)%5])+rect(x,y-6,80,7,'#784633')+rect(x+5,y+2,70,4,'#fff2c9');
-for(let j of [11,45])s+=rect(x+j,y+13,23,38,'#fff2cf',10)+rect(x+j+3,y+16,17,33,'#30554f',7)+rect(x+j+10,y+16,2,33,'#c8c6a4');
-s+=rect(x+12,141,55,37,'#514535')+rect(x+20,145,17,33,'#36685f')+rect(x+44,145,17,33,'#36685f');
-for(let j=0;j<8;j++)s+=rect(x+j*10,130,10,12,j%2?'#fff0c1':'#963e2f',2)
-}
-s+=rect(0,178,400,142,'#dfbd90')+rect(0,224,400,69,'#756d60')+'<path stroke="#ffeac0" stroke-width="3" stroke-dasharray="23 14" d="M0 260H400"/>';
-for(let i of [15,375])s+=rect(i,125,7,80,'#664b33')+`<circle cx="${i}" cy="121" r="31" fill="#3c6852"/><circle cx="${i+8}" cy="100" r="23" fill="#62875a"/>`;
-if(!full){
-if(n===2){s+=rect(91,134,221,92,'#bd4633',14)+rect(91,195,221,13,'#f6bf54');for(let i=0;i<6;i++)s+=rect(102+i*34,143,29,39,'#d2ebe0',4);for(let i of [132,271])s+=`<circle cx="${i}" cy="225" r="19" fill="#342e29"/><circle cx="${i}" cy="225" r="8" fill="#eedfc3"/>`}
-if(n===1)s+='<g transform="rotate(8 200 120)" stroke="#fff8dc" stroke-width="7" fill="none"><rect x="85" y="30" width="230" height="172"/><path d="M200 30v32a18 18 0 1 1 0 36v18h-35a18 18 0 1 0-36 0H85m115 0v22a18 18 0 1 0 0 36v28m0-86h40a18 18 0 1 1 36 0h39"/></g>';
-if(n===0){s+='<g transform="rotate(-9 200 130)">'+rect(126,56,148,148,'#fff2cd',6);for(let i=0;i<9;i++)s+=rect(136+i%3*44,66+Math.floor(i/3)*44,40,40,i%4?'#dab781':'#386550',7);s+='</g>'}
-if(n===3)s+='<path d="M200 212C185 190 138 147 138 106A62 62 0 0 1 262 106C262 147 215 190 200 212" fill="#a33f2f" stroke="#fff0cc" stroke-width="5"/><path d="M200 140L165 106Q157 69 200 91Q243 69 235 106Z" fill="#fff2d5"/>'
-}
-return `<svg viewBox="0 0 400 ${full?320:244}" aria-hidden="true">${s}</svg>`
+function street(n){
+ const squares=Array.from({length:9},(_,i)=>{
+ const x=12+i%3*33,y=12+Math.floor(i/3)*33;
+ return `<rect x="${x}" y="${y}" width="29" height="29" rx="3" fill="#edd6a5" stroke="#977147"/>`+(i%4===0?`<g transform="translate(${x+14.5} ${y+14.5})"><circle r="12" fill="#ad3523"/><path d="M-7 0l5 5L7-5" stroke="#fff2ce" stroke-width="3.5" fill="none"/></g>`:'')
+ }).join('');
+ const bingo=`<g transform="translate(21 113) rotate(-9 59 59)" stroke-linejoin="round"><rect width="119" height="119" x="3" y="5" rx="6" fill="#422511" opacity=".42"/><rect width="119" height="119" rx="6" fill="#fff2ce" stroke="#794024" stroke-width="2"/><rect x="6" y="6" width="107" height="107" rx="3" fill="none" stroke="#ad492f" stroke-width="2"/>${squares}</g>`;
+ const cuts='M133 0V46c0 17-26-9-26 16s26-1 26 16v44h-47c-17 0 9-26-16-26s1 26-16 26H0M133 122v43c0 17 26-9 26 16s-26-1-26 16v47M133 122h49c17 0-9 26 16 26s-1-26 16-26h53V80c0-17 26 9 26-16s-26 1-26-16V0M267 122v44c0 17-26-9-26 16s26-1 26 16v46M267 122h50c17 0-9-26 16-26s-1 26 16 26h51';
+ const puzzle=`<g fill="none" stroke-linejoin="round"><path d="${cuts}" stroke="#432919" stroke-opacity=".75" stroke-width="6"/><path d="${cuts}" stroke="#fff1c8" stroke-width="3.5"/></g>`;
+ return `<div aria-hidden="true" style="width:100%;aspect-ratio:400/244;background:url('${trafficArt}') 83% ${n?'top':'bottom'}/auto 300%;overflow:hidden"><svg viewBox="0 0 400 244" style="display:block;width:100%;height:auto">${n?puzzle:bingo}</svg></div>`
 }
 function home(){
 clearInterval(timer);mode(false);document.title='Heritage Arcade | Travel Beyond the Post';
