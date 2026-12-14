@@ -305,23 +305,39 @@ async function readArc(headers){
  const rows=await res.json();all.push(...rows);if(rows.length<500)return all
  }
 }
-function showSurvey(dialog){
- const area=document.createElement('section');
- const hasReply=()=>eventsLocal.some(e=>e.passport===visitor&&e.kind==='feedback'&&!beforeReset(e));
- const thanks=()=>{area.innerHTML='<p role="status">Thank you for your feedback!</p>'};
- area.id='exitArea';dialog.querySelector('#giftDone').before(area);
- if(hasReply())return thanks();
- area.innerHTML='<button type="button" id="giveFeedback">Exit Feedback · 3 quick questions</button><small style="display:block">Optional · Anonymous</small>';
- area.firstChild.onclick=()=>{
- const form=document.createElement('form');form.className='exitForm';
- form.innerHTML='<h3>Exit Feedback</h3><p>Optional and anonymous. Your postcard is yours either way.</p>'+surveys.map(([q,opts],i)=>'<fieldset><legend>'+(i+1)+'. '+q+'</legend>'+opts.map((opt,j)=>'<label><input required type="radio" name="q'+(i+1)+'" value="'+j+'"> '+opt+'</label>').join('')+'</fieldset>').join('')+'<button type="submit" style="background:#315b48;color:white">Submit feedback</button><button type="button" id="skipExit">Skip</button>';
- const old=[...dialog.children];old.forEach(e=>{if(e.tagName!=='STYLE')e.hidden=true});dialog.append(form);dialog.scrollTop=0;
- function restore(){form.remove();old.forEach(e=>e.hidden=false);dialog.scrollTop=0}
- elById('skipExit').onclick=restore;
- form.onsubmit=e=>{e.preventDefault();const data=new FormData(form);recordArc('feedback',{q1:+data.get('q1'),q2:+data.get('q2'),q3:+data.get('q3')});restore();thanks();area.scrollIntoView({block:'nearest'})};
- }
+let lastSurvey='';
+function promptFeedback(next){
+ const key='gt.exit.seen';
+ try{lastSurvey=localStorage.getItem(key)||lastSurvey}catch{}
+ if(lastSurvey===visitor||eventsLocal.some(e=>e.passport===visitor&&e.kind==='feedback'))return next();
+ if($('exitPrompt'))return;
+ const box=document.createElement('dialog');box.id='exitPrompt';box.setAttribute('aria-labelledby','exitHeading');
+ box.innerHTML=`<style>
+ #exitPrompt{width:min(94vw,440px);box-sizing:border-box;max-height:92dvh;background:#fff8e9;border:2px solid #977044;border-radius:16px;color:#382316;padding:0;font:15px/1.4 system-ui;overscroll-behavior:contain}
+ #exitPrompt::backdrop{background:#162d24d9}
+ #exitPrompt form{padding:18px 16px 0}
+ #exitPrompt header{text-align:center;color:#365e48;font:bold 12px system-ui;letter-spacing:1.4px}
+ #exitPrompt h2{font:bold 29px Georgia;margin:6px 0;text-align:center}
+ #exitPrompt p{text-align:center;margin:5px 0 16px;font-size:14px}
+ #exitPrompt fieldset{margin:0 0 14px;padding:0;border:0;min-width:0}
+ #exitPrompt legend{font-weight:650;margin-bottom:6px}
+ #exitPrompt .answers{display:flex;flex-wrap:wrap;gap:5px}
+ #exitPrompt label{cursor:pointer;display:flex;align-items:center;gap:5px;padding:8px;flex:1 1 auto;border:1px solid #cfbb9b;border-radius:9px;background:#f5ebd9;font-size:14px;min-height:43px}
+ #exitPrompt label:has(:checked){background:#dcead8;border-color:#37654a}
+ #exitPrompt input{width:16px;height:16px;margin:0;accent-color:#37654a}
+ #exitPrompt footer{display:flex;gap:8px;position:sticky;bottom:0;background:#fff8e9;border-top:1px solid #ddcaa9;padding:10px 0}
+ #exitPrompt button{font:bold 14px system-ui;cursor:pointer;border:1px solid #365c46;padding:11px 12px;border-radius:22px;background:none;color:#365c46}
+ #exitPrompt button[type=submit]{background:#365c46;color:white;flex:1}
+ </style><form><header>4 / 4 STAMPS · PASSPORT COMPLETE</header><h2 id="exitHeading">Exit Feedback</h2><p>Your postcard is ready! This anonymous survey is optional.</p></form>`;
+ const form=box.querySelector('form');
+ form.insertAdjacentHTML('beforeend',surveys.map(([q,opts],i)=>'<fieldset><legend>'+(i+1)+'. '+q+'</legend><div class="answers">'+opts.map((opt,j)=>'<label><input required type="radio" name="q'+(i+1)+'" value="'+j+'"> '+opt+'</label>').join('')+'</div></fieldset>').join('')+'<footer><button type="button" id="skipExit">Skip</button><button type="submit">Submit &amp; see postcard →</button></footer>');
+ document.body.append(box);
+ function proceed(){if(!box.isConnected)return;lastSurvey=visitor;try{localStorage.setItem(key,visitor)}catch{}box.close();box.remove();next()}
+ $('skipExit').onclick=proceed;
+ box.oncancel=e=>{e.preventDefault();proceed()};
+ form.onsubmit=e=>{e.preventDefault();const data=new FormData(form);recordArc('feedback',{q1:+data.get('q1'),q2:+data.get('q2'),q3:+data.get('q3')});proceed()};
+ box.showModal();box.scrollTop=0
 }
-function elById(id){return document.getElementById(id)}
 function paintStats(){
  const rows=[...new Map([...(cloudView===null?[]:eventsRemote),...eventsLocal].filter(e=>!beforeReset(e)).map(e=>[e.id,e])).values()];
  const by=k=>rows.filter(e=>e.kind===k),unique=arr=>new Set(arr.map(e=>e.passport)).size;
@@ -1002,7 +1018,8 @@ function drawOnce(){
  try{localStorage.setItem(drawKey,String(chosen))}catch{stored=false}
  return chosen
 }
-function postcard(){
+function postcard(){if(!el('souvenir'))promptFeedback(revealPostcard)}
+function revealPostcard(){
  const i=drawOnce(),[file,title,place,ink]=collection[i],number=String(i+1).padStart(2,'0');
  if(el('souvenir'))return;
  const dialog=document.createElement('dialog');dialog.id='souvenir';
@@ -1035,7 +1052,7 @@ function postcard(){
  const close=()=>dialog.close();
  el('giftDone').onclick=el('giftClose').onclick=close;
  dialog.onclose=()=>{dialog.remove();home();el('post')?.focus()};
- showSurvey(dialog);share.addEventListener('click',()=>{if(share.textContent.includes('Share'))recordArc('share')});dialog.showModal();
+ share.addEventListener('click',()=>{if(share.textContent.includes('Share'))recordArc('share')});dialog.showModal();
  el('copyTag').onclick=async()=>{
  try{await navigator.clipboard.writeText('@usmtbtp');say.textContent='Copied! Paste @usmtbtp into the Mention sticker and select our profile.'}
  catch{say.textContent='Press and hold to copy → @usmtbtp';say.style.userSelect='text'}
