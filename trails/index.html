@@ -317,7 +317,7 @@ function readBuses(bytes){
 const stopXY=[[[128.88, 428.47], [162.37, 421.08], [176.5, 389.3], [179.14, 361.54], [174.07, 335.39], [168.44, 318.46], [162.92, 296.77], [182.46, 245.79], [188.69, 235.03], [193.32, 210.42], [197.19, 201.93], [199.56, 194.37], [215.23, 191.34], [223.23, 184.77], [228.36, 179.86], [241.1, 165.96], [260.86, 169.1], [294.62, 134.84], [303.39, 134.95], [302.34, 129.34], [305.93, 106.76], [300.69, 102.41], [289.32, 92.25], [302.23, 89.71], [311.72, 82.79], [319.83, 79.23], [331.26, 77.41], [341.79, 89.93], [349.61, 88.19], [362.92, 73.32], [359.66, 68.88], [358.95, 65.4], [362.1, 76.47], [351.6, 90.07]], [[350.42, 88.58], [358.95, 65.4], [344.11, 55.23], [334.34, 55.45], [322.81, 50.98], [304.55, 50.04], [295.12, 62.07], [289.06, 85.42], [281.6, 66.7], [291.01, 68.24], [296.77, 87.84], [311.72, 82.79], [319.83, 79.23], [336.3, 61.04], [343.5, 54.23], [353.49, 58.26], [367.35, 66.18], [362.1, 76.47], [350.42, 88.58]], [[351.6, 90.07], [341.63, 90.21], [333.35, 79.89], [321.05, 79.67], [307.97, 86.79], [289.32, 92.25], [285.87, 90.04], [274.15, 104.83], [285.13, 117.13], [303.06, 128.94], [303.56, 135.89], [294.57, 134.94], [268.47, 170.43], [258.98, 168.94], [246.01, 162.66], [231.81, 176.28], [227.97, 180.89], [218.48, 189.41], [208.99, 198.57], [199.23, 208.44], [190.12, 228.23], [188.03, 242.1], [176.44, 249.49], [164.97, 301.08], [170.7, 320.61], [175.23, 336.94], [178.1, 351.94], [180.69, 371.48], [148.41, 420.47], [136.0, 427.2]]],tripDir={"261127030127S8": 1, "261204010128S4": 1, "261204010128S8": 1, "261204010129S7": 1, "261127030125S9": 0, "261127030127S5": 0, "261204010124S3": 0, "261204010124S9": 0, "261204010128S5": 0, "261204010128S9": 0, "261204010129S4": 0, "261127030124S10": 1, "261127030125S10": 1, "261127030126S3": 1, "261127030128S4": 1, "261127030129S3": 1, "261127030129S7": 1, "261127030129S9": 1, "261204010127S2": 1, "261204010127S4": 1, "261204010128S2": 1, "261204010130S7": 1, "261127030124S3": 0, "261127030125S5": 0, "261127030126S2": 0, "261127030126S8": 0, "261127030126S10": 0, "261204010126S7": 0, "261204010127S5": 0, "261127030124S8": 1, "261127030127S2": 1, "261127030127S4": 1, "261127030128S2": 1, "261127030129S5": 1, "261204010124S6": 1, "261204010130S9": 1, "261127030127S3": 0, "261127030128S9": 0, "261204010126S9": 0, "261204010128S3": 0, "261127030124S6": 1, "261127030125S6": 1, "261127030125S8": 1, "261204010124S2": 1, "261204010124S8": 1, "261204010129S9": 1, "261127030127S7": 0, "261127030128S3": 0, "261127030129S6": 0, "261127030129S8": 0, "261204010128S7": 0, "261204010129S2": 0, "261204010129S8": 0, "261127030124S4": 1, "261127030126S9": 1, "261127030127S6": 1, "261204010124S4": 1, "261204010126S6": 1, "261204010127S6": 1, "261127030124S5": 0, "261127030124S7": 0, "261127030127S9": 0, "261127030125S2": 1, "261127030126S5": 1, "261127030128S8": 1, "261204010126S4": 1, "261204010126S8": 1, "261204010127S8": 1, "261204010129S3": 1, "261127030126S6": 0, "261127030128S5": 0, "261204010126S5": 0, "261204010127S7": 0, "261204010127S9": 0, "261204010130S2": 0, "261204010130S4": 0, "261127030124S2": 1, "261127030125S4": 1, "261127030128S6": 1, "261204010130S3": 1, "261127030124S9": 0, "261127030125S3": 0, "261127030125S7": 0, "261127030128S7": 0, "261127030129S4": 0, "261204010124S5": 0, "261204010124S7": 0, "261204010126S3": 0, "261204010130S6": 0, "261127030126S7": 1, "261204010126S2": 1, "261204010128S6": 1, "261204010129S5": 1, "261204010130S5": 1, "261127030126S4": 0, "261127030129S2": 0, "261204010127S3": 0, "261204010129S6": 0, "261204010130S8": 0};
 const feedURL='https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana/?category=rapid-bus-penang';
 function stopsOnMap(i,mode){
- const mid=(a,n,line)=>a.slice(1,-1).map(([x,y],j)=>`<g class="minorStop" tabindex="0" role="button" data-landmark style="--pin:#183c38" aria-label="${line} · ${n[j+1]}" onclick="stopInfo(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();stopInfo(this)}"><circle class="locator" cx="${x}" cy="${y}" r="6" fill="transparent"/><circle cx="${x}" cy="${y}" r="2.65" stroke="#42524d" stroke-width="1.1" fill="#fff9e9"/></g>`).join('');
+ const mid=(a,n,line)=>a.slice(1,-1).map(([x,y],j)=>`<g class="minorStop" tabindex="0" role="button" data-landmark style="--pin:#183c38" aria-label="${line} · ${n[j+1]}" onclick="stopInfo(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();stopInfo(this)}"><circle class="locator" cx="${x}" cy="${y}" r="6" fill="transparent"/><circle cx="${x}" cy="${y}" r="2.25" stroke="#42524d" stroke-width="1" fill="#fff9e9"/></g>`).join('');
  return mode===1?mid(stopXY[0].slice(0,i?34:25),out,'303')+(i===2?mid(stopXY[1].slice(0,6),cat,'CAT'):''):mid(stopXY[2].slice(i?0:2),back.slice(i?0:2),'303')+(i===1?mid(stopXY[1].slice(15),cat.slice(15),'CAT'):'')
 }
 function stopInfo(el){
@@ -373,7 +373,7 @@ let m=atlas[i*2+(mode===0?0:1)],city=mode===0,ret=mode===2,c=routes[i][1];
 let path=(d,s,w,f='none',dash='')=>d?'<path d="'+d+'" stroke="'+s+'" stroke-width="'+w+'" fill="'+f+'" stroke-dasharray="'+(dash||'none')+'"/>':'';
 let halo=(x,y,t,a='middle',size=17)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${size}" fill="#173b3a" stroke="#fff6da" stroke-width="5" paint-order="stroke" font-family="Georgia,serif" font-weight="bold">${t}</text>`;
 let label=(...args)=>{let h=halo(...args);return h+h.replace('stroke="#fff6da"','stroke="none"')};
-let line=(d,col,dash='')=>path(d,'#fff9e6',9)+path(d,col,5,'none',dash);
+let line=(d,col,dash='')=>d?`<g class="transitStroke ${dash?'catStroke':''}">${path(d,'#fff9e6',6)}${path(d,col,3.6,'none',dash)}</g>`:'' ;
 let swap=!city&&((i===1&&ret)||(i===2&&!ret));
 let cities=city?'':label(91,180,'PENANG')+label(91,201,'ISLAND')+label(340,300,'Penang Strait')+label(109,286,'Jelutong')+label(72,381,'Gelugor');
 let campus=ret?m.usmBack:m.usm;
@@ -494,7 +494,7 @@ for(let i of [0,1,2].sort((a,b)=>Number(a===route)-Number(b===route))){
  }
  layers+=`<g opacity="${on?1:0}"><path d="${foot}" stroke="#fff9e9" stroke-width="7"/><path class="walkInk" pathLength="1" d="${foot}" stroke="${c}" stroke-width="3.8" stroke-opacity=".78"/></g>`;
  if(!on)continue;
- if(i===1&&mixed())layers+=`<path d="${catLine}" stroke="#fff9e9" stroke-width="7"/><path d="${catLine}" stroke="#a33618" stroke-width="4.5" stroke-dasharray="8 6"/><g id="livePins"></g>`;
+ if(i===1&&mixed())layers+=`<g class="transitStroke catStroke"><path d="${catLine}" stroke="#fff9e9" stroke-width="7"/><path d="${catLine}" stroke="#a33618" stroke-width="4.5" stroke-dasharray="8 6"/></g><g id="livePins"></g>`;
  const p=r.pts.slice(),steps=journey(i,0);
  if(route===i)p.push(r.board,r.end);if(i===1&&mixed())p.push([386,175]);
  p.forEach(([x,y],k)=>{
@@ -600,12 +600,19 @@ function mountZoom(){
  tools.innerHTML='<button aria-label="Zoom in" title="Zoom in">+</button><button aria-label="Zoom out" title="Zoom out">−</button><button title="Reset map" aria-label="Reset map">↺</button>';
  frame.append(tools);
  const [plus,minus,reset]=tools.children;
+ const strokes=svg.querySelectorAll('.transitStroke');
  function render(){
   const size=480/cam.z;
+  for(const g of strokes){
+   const dashed=g.classList.contains('catStroke'),ink=g.lastElementChild,unit=1/cam.z;
+   g.firstElementChild.setAttribute('stroke-width',(dashed?5.4:6.4)*unit);
+   ink.setAttribute('stroke-width',(dashed?3.1:3.9)*unit);
+   if(dashed)ink.setAttribute('stroke-dasharray',(6.5*unit)+' '+(7*unit))
+  }
   cam.x=clamp(cam.x,0,480-size);cam.y=clamp(cam.y,0,480-size);
   svg.setAttribute('viewBox',[cam.x,cam.y,size,size].join(' '));
   svg.style.setProperty('--pinScale',Math.min(1,1.25/cam.z));
-  svg.style.setProperty('--dotScale',Math.min(1,2/cam.z));
+  svg.style.setProperty('--dotScale',1/cam.z);
   svg.style.setProperty('--labelScale',Math.min(1,1.15/cam.z));
   svg.classList.toggle('magnified',cam.z>1);
   plus.disabled=cam.z>=8;minus.disabled=cam.z<=1;
