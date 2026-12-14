@@ -49,6 +49,7 @@ button,a,summary,.pin,.paper svg{touch-action:manipulation;-webkit-tap-highlight
 .zoomTools button+button{border-top:1px solid #d8cdb8}.zoomTools button:disabled{color:#b1afa2}.zoomTools button:enabled:hover{background:#ffe8ba}
 .zoomTools button:focus-visible{outline:2px solid #a73d23;outline-offset:-3px}
 @media(max-width:650px){.zoomTools{display:flex;bottom:6px;right:6px}.zoomTools button{width:37px;height:36px}.zoomTools button+button{border-top:0;border-left:1px solid #d8cdb8}}
+#board,#post{overflow-anchor:none}#post{overscroll-behavior:contain}html{scrollbar-gutter:stable}
 </style><body id="home"><header><a class="brand" href="#home" aria-label="Travel Beyond the Post home"></a><div id="menu" role="navigation" aria-label="Main"><a href="#home">Home</a><a href="#board" >Routes</a><a href="#explore">Explore</a><a href="#info">Bus Guide</a><a href="#about">About</a></div><button id="search" aria-label="Search attractions" onclick="visit('explore');document.getElementById('query').focus({preventScroll:true})"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button><button id="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button></header>
 <div id="hero"><div class="sky"></div><div class="copy"><h1>Explore George Town,<br>One Bus Ride at a Time.</h1><p>A student guide from USM to Penang’s UNESCO World Heritage city by Rapid Penang.</p><div class="actions"><a href="#board" >Explore Routes　→</a><a href="#info">Bus Guide</a></div></div></div>
 <div id="front"></div><main><div id="board"><h2>George Town Heritage Routes</h2><p>Select a pin for photos. Pinch or scroll to zoom, then drag to move.</p><div id="filters"></div><div id="viewer" class="inside"></div></div>
@@ -197,7 +198,7 @@ if(m===1)return [item('Board 303','USM','USM (Jalan Sungai Dua)','Look for 303 t
 if(m===2)return [{...home,info:'Walk to '+home.name+'. '+home.info,href:url(['Restoran Kapitan Lebuh Chulia','Padang Kota Lama bus stop','Terminal A Weld Quay Rapid Penang'][i]),cta:'Walk to return stop'},...(i===1?[change(false)]:[]),item('Get off','USM','USM','Leave the bus at USM, after Jalan Sungai Dua II. This stop is on the return side of the route.')];
 return [{...leave,action:'Start walk'},...places.map((n,j)=>item('Visit',names[i][j],n,notes[j],url(pins[j]))),{...home,action:'Return stop',info:'Walk to '+home.name+'. '+home.info,href:url(['Restoran Kapitan Lebuh Chulia','Padang Kota Lama bus stop','Terminal A Weld Quay Rapid Penang'][i]),cta:'Walk to return stop'}]
 }
-function pick(j){active=j;paint();panel.scrollIntoView()}
+function pick(j){active=j;paint()}
 function switchTo(s,j=0){stage=s;pick(j)}
 function moveByStep(delta){
 let order=[1,0,2],k=order.indexOf(stage),n=active+delta;
@@ -222,7 +223,7 @@ ${m===0&&active>0&&active<5?`<button class="spot" onclick="showPlace(${i*4+activ
 ${m===0?more:'<details class="extras"><summary>Bus stops and timetables</summary>'+more+'</details>'}
 ${m===2?'<h3>Would you take the bus next time?</h3>'+['Yes','Maybe','I prefer driving'].map(x=>'<button class=vote onclick="choose(this)">'+x+'</button>').join('')+'<p id=thanks>No responses are collected.</p>':''}`}
 const titles=['Culture','Waterfront','Architecture'];
-function filterBar(){return '<div class="filter">'+[-1,0,1,2].map(i=>`<button onclick="selectTrail(${i});panel.scrollIntoView()" style="--tone:${i<0?'#173a3b':routes[i][1]}" aria-pressed="${route===i}">${i<0?'All':ico(i)+' '+titles[i]}</button>`).join('')+'</div>'}
+function filterBar(){return '<div class="filter">'+[-1,0,1,2].map(i=>`<button onclick="selectTrail(${i})" style="--tone:${i<0?'#173a3b':routes[i][1]}" aria-pressed="${route===i}">${i<0?'All':ico(i)+' '+titles[i]}</button>`).join('')+'</div>'}
 function selectTrail(i,j=0){lastPlace=-1;route=i;stage=0;active=j;paint()}
 const sights=[
 'M5 22V2m0 2c5-5 9 5 16 0v11c-7 5-11-5-16 0',
@@ -260,8 +261,15 @@ const photo=(n,cls='')=>`<img class="${cls}" src="img/${n}.webp" alt="${n===10?'
 function credit(n){let [src,author,license,href]=photoCredit[n];return `${n===10?'Magazine Road, George Town · ':''}${link(src,author)} · ${link(href[0],license[0])}`}
 function snap(n){return `<button class="snap ${route===Math.floor(n/4)&&stage===0&&active===n%4+1?'picked':''}" onclick="showPlace(${n})">${photo(n)}<b>${landmark(n)}${displayNames[n]}</b></button>`}
 function gallery(q=''){let items=displayNames.map((name,n)=>(name+' '+titles[Math.floor(n/4)]+' '+routes[Math.floor(n/4)][5][n%4]).toLowerCase().includes(q.toLowerCase().trim())?snap(n):'').join('');document.getElementById('gallery').innerHTML=items||'<p>No place found. Try “Jetty” or “Mansion”.</p>'}
-function openRoute(i,s=0,j=0){document.getElementById('post').close();route=i;stage=s;active=j;paint();visit('board')}
-function tapPlace(i,j){if(j===0||j===5){openRoute(i,0,j);return}if(route<0){lastPlace=4*i+j-1;document.querySelector("#viewer .paper").innerHTML=cityMap()}else{active=j;paint()}showPlace(4*i+j-1)}
+function openRoute(i,s=0,j=0){
+ const here=document.body.dataset.view==='board';
+ document.getElementById('post').close();
+ route=i;stage=s;active=j;paint();
+ if(!here){visit('board');return}
+ const map=panel.querySelector('.paper'),bounds=map.getBoundingClientRect(),top=document.querySelector('header').getBoundingClientRect().bottom;
+ if(bounds.bottom<=top||bounds.top>=innerHeight)map.scrollIntoView({block:'center'})
+}
+function tapPlace(i,j){if(j===0||j===5){pick(j);return}if(route<0){lastPlace=4*i+j-1;document.querySelector("#viewer .paper").innerHTML=cityMap()}else{active=j;paint()}showPlace(4*i+j-1)}
 function showPlace(n){
 let i=Math.floor(n/4),j=n%4,r=routes[i],modal=document.getElementById('post');
 modal.style.setProperty('--c',r[1]);document.getElementById('detail').innerHTML=`${photo(n,'big')}<div class="note"><small>${r[0]}</small><h2 id="placeTitle">${landmark(n)}${displayNames[n]}</h2><p>${r[4][j]}</p><div class="boarding">${ico(3)} <b>From USM · ${transit[i]}</b><br>${i===2?'Change at Terminal A Weld Quay for the free CAT. ':''}${j===0?'Start your walk here.':'On the trail after '+r[3][j-1]+'.'}</div><div class="actions">${link(guideLinks[n],n===8?'Official tours':n===10?'Heritage guide':guideLinks[n].includes('.pdf')?'Official guide (PDF)':'Penang Tourism')}${link(url(r[5][j]),'Walk here')}<button onclick="openRoute(${i},0,${j+1})">Show on map</button></div><div class="by">Photo · ${credit(n)}</div><div class="steer"><button onclick="showPlace(${4*i+(j+3)%4})">← Previous</button><button onclick="showPlace(${4*i+(j+1)%4})">${r[3][(j+1)%4]} →</button></div></div>`;
@@ -296,7 +304,7 @@ document.querySelectorAll('header a[href^="#"],#hero a').forEach(a=>a.addEventLi
 history.scrollRestoration='manual';
 window.addEventListener('popstate',displayPage);
 window.addEventListener('hashchange',displayPage);
-window.addEventListener('load',()=>scrollTo(0,0));displayPage();
+displayPage();
 </script><div id="pinTip" aria-hidden="true" hidden></div>
 <script>
 const bubble=document.getElementById('pinTip');
