@@ -335,6 +335,20 @@ function finishArc(game,duration){
  const seconds=Math.min(86400,Math.max(0,Math.round(duration??((performance.now()-gameClock[game])/1000))));
  gameClock[game]=null;recordArc('win',{game,seconds})
 }
+function boothNotice(rows){
+ const t=Date.now(),start=Date.parse('2026-12-16T15:00:00+08:00')
+ if(t<start||t>=start+3600000||document.hidden)return
+ const win=rows.find(e=>e.kind==='win'&&e.passport===visitor&&Date.parse(e.started)>=start&&t-Date.parse(e.started)<12000)
+ if(!win)return
+ document.getElementById('arcBoothNotice')?.remove()
+ const toast=document.createElement('div')
+ toast.id='arcBoothNotice';toast.setAttribute('role','status')
+ toast.style.cssText='position:fixed;z-index:2147483500;inset:max(9px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);width:max-content;max-width:94vw;margin:0;padding:10px 15px;border:1px solid #f2cb80;border-radius:10px;background:#224c39;color:#fff5d5;font:bold 14px/1.4 system-ui;text-align:center;box-shadow:0 5px 15px #30241442;pointer-events:none'
+ toast.textContent='Look up! '+['Your win lights a lantern.','Your win restores a shop.','Your win supports shared rides.','Your win plants flowers.'][win.game]
+ document.body.append(toast)
+ setTimeout(()=>toast.remove(),4300)
+ if(typeof toast.showPopover==='function'){toast.setAttribute('popover','manual');try{toast.showPopover()}catch{toast.removeAttribute('popover')}}
+}
 async function sendEvents(){
  if(writing||!navigator.onLine)return;
  writing=true;
@@ -342,7 +356,7 @@ async function sendEvents(){
  for(;;){
  const rows=eventsLocal.filter(e=>!e.sent&&!beforeReset(e)).slice(0,50);if(!rows.length)break;
  const res=await fetch(CLOUD_URL+'/rest/v1/rpc/arcade_record',{method:'POST',headers:{apikey:CLOUD_KEY,'Content-Type':'application/json'},body:JSON.stringify({batch:rows}),keepalive:true});
- if(!res.ok)throw Error();rows.forEach(e=>e.sent=true);storeEvents();syncFault=false
+ if(!res.ok)throw Error();rows.forEach(e=>e.sent=true);storeEvents();syncFault=false;try{boothNotice(rows)}catch{}
  }
  }catch{syncFault=true}finally{writing=false}
 }
