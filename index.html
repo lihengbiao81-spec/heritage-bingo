@@ -474,7 +474,7 @@ $('libraryBtn').onclick=()=>{library();show('library')};['filterCat','filterLeve
 (()=>{
 const el=id=>document.getElementById(id), main=document.querySelector('main'), header=main.querySelector('header');
 const titles=['Heritage Bingo','Heritage Puzzle','Beat the Traffic','Save George Town'];
-const desc=['Line up three heritage stamps.','Piece together a photo. Flip it to see another side.','Dispatch rides across three busy streets.','Spot six irresponsible acts in 40 seconds.'];
+const desc=['Line up three heritage stamps.','Piece together a photo. Flip it to see another side.','Move crowds and tackle rush-hour missions.','Find six problems and choose how to help.'];
 const key='penang.arcade.v1', medals=['BINGO','PUZZLE','TRANSIT','CITY'];
 let stamps=[],timer,game,stored=true;
 try{stamps=JSON.parse(localStorage.getItem(key)||'[]').filter(n=>titles[n]!==undefined)}catch{stored=false}
@@ -769,6 +769,13 @@ function trafficCover(){
  return `<div style="width:100%;aspect-ratio:400/244;background:url('${trafficArt}') center 50%/auto 300%;position:relative;overflow:hidden"><div style="position:absolute;bottom:0;width:100%;height:11%;background:#565755"></div><div class="littleBus" style="position:absolute;width:54%;bottom:2%;right:6%">${vehicle(0)}</div></div>`
 }
 const trafficCSS=`<style>
+#arc .job{display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;background:#315942;color:#fff9ea;min-height:34px;padding:4px 6px;border-radius:6px;margin-top:4px}
+#arc .job b{color:#ffe09b;white-space:nowrap}
+#arc .avenue.requested{outline:3px solid #c98622;outline-offset:-3px}
+#arc .avenue.requested .place:before{content:"★ ";color:#ffda78}
+#arc .rideReview{font-size:14px;text-align:left;border-block:1px dashed #997552;padding:8px}
+@media(max-height:760px){#arc .transit .avenue{height:clamp(68px,12svh,92px)}#arc .transit .modes svg{width:44px}#arc .transit .job{font-size:12px}}
+
 #arc .play:has(.transit) h2{font-size:clamp(27px,5vw,40px);margin:4px 0 8px}
 #arc .transit{font:14px/1.3 system-ui;text-align:left}
 #arc .avenue{position:relative;overflow:hidden;display:block;margin:6px 0;width:100%;padding:0;height:clamp(98px,15.2svh,153px);background:#e1c698;border:1px solid #79573d;border-radius:10px;box-shadow:0 2px 2px #73491822;isolation:isolate;touch-action:manipulation}
@@ -811,7 +818,7 @@ function trafficIntro(){
  <div style="width:min(100%,35svh);aspect-ratio:1;overflow:hidden;border-radius:12px;margin:10px auto"><img class="poster" style="height:100%;object-fit:contain" src="${trafficArt}" alt="Penang ferry, Armenian Street and the Esplanade"></div>
  <p>Get <b>80 people</b> to their destinations in <b>60 seconds</b>. Choose a ride, then tap a street to send it.</p>
  <div class="guide">${transit.map(([name,n,s],k)=>`<div>${vehicle(k)}<b>${name}</b><br>${n} people · ${s}s</div>`).join('')}</div>
- <p>Watch for crowds. One vehicle per street. Walkers bypass traffic. Use two green lights for a speed boost. Clear a slow street for 80 bonus points.</p>
+ <p><b>Three bonus missions</b> appear in random order. Match the ride to the crowd for 100 points and a 3-second boost. Walkers can use a street even when a vehicle is on it.</p>
  <button class="go" id="goTraffic">Start shift →</button><small>Game simulation · Travel times and capacities are fictional.</small></div>`);
  el('goTraffic').onclick=runTraffic
 }
@@ -819,6 +826,7 @@ function runTraffic(){beginArc(2);
  clearInterval(timer);
  wrap(trafficCSS+`<div class="transit"><div class="hud"><span id="rideCount">0 / 80 arrived</span><span id="combo">0 pts</span><span id="secs">60s</span><button id="pauseT">Pause</button></div><div class="tbar"><i id="rideBar" style="width:0"></i></div>
  <div class="bulletin" id="tipT" aria-live="polite">Bus ready · Tap a street to pick up visitors.</div>
+ <div class="job" id="missionT" aria-live="polite"></div>
  ${stops.map((n,i)=>`<button class="avenue" style="--y:${i*50}%" id="stop${i}"><span class="facade"></span><span class="asphalt"></span><span class="place">${n}</span><span class="queue"></span><span class="waiters"></span><span class="block" hidden></span></button>`).join('')}
  <div class="modes">${transit.map(([name,n,s],i)=>`<button id="ride${i}">${vehicle(i)}<strong>${name}</strong><span></span><i></i></button>`).join('')}</div>
  <button id="lightT" class="quick">Green light × 2 · Speed up all routes</button></div>`);
@@ -826,6 +834,23 @@ function runTraffic(){beginArc(2);
  let time=0,last=performance.now(),next=3,selected=0,points=0,streak=0,lights=2,boost=0,blocked=-1,until=0,paused=false,notice=3,events=0,cleared=0;
  const sum=()=>loads.reduce((a,b)=>a+b,0),pick=()=>trips.findIndex(x=>!x);
  const tell=(s,d=2)=>{msg.textContent=s;notice=time+d};
+ const jobs=[
+ {k:0,title:'Tour group',goal:'Move 10 in one trip',why:'One full bus carries two shuttle loads.'},
+ {k:1,title:'Five travel together',goal:'Fill a 5-seat ride',why:'The shuttle fits five and leaves the bus free.'},
+ {k:2,title:'Short trip',goal:'Take 3 on foot',why:'Walkers bypass the jam and leave the road free.'}
+ ];
+ const pickJob=()=>jobs.splice(Math.floor(Math.random()*jobs.length),1)[0];
+ let job=null,doneJobs=0,jobAt=0,prevLane=-1,roadTrips=0,busTrips=0,footInJam=0;
+ const banner=el('missionT');
+ function newJob(){
+ if(!jobs.length||job||time<jobAt)return;
+ const i=prevLane<0?Math.floor(Math.random()*3):(prevLane+1+Math.floor(Math.random()*2))%3;
+ prevLane=i;job={...pickJob(),i};
+ waiting[i]=Math.max(waiting[i],transit[job.k][1]);
+ lanes[i].classList.add('requested');
+ banner.innerHTML='<b>★ '+(doneJobs+1)+'/3</b> '+stops[i]+' · '+job.goal;
+ tell(job.title+' at '+stops[i],2.4)
+ }
  const jams=['Ferry just docked','Mural photo rush','Sunset crowd'];
  function paint(){
  el('rideCount').textContent=sum()+' / 80 arrived';el('rideBar').style.width=Math.min(100,sum()/80*100)+'%';
@@ -862,7 +887,10 @@ function runTraffic(){beginArc(2);
  node.style.bottom=(k===2?'16%':k===1?'2%':'0');lanes[i].append(node);
  trips[k]={i,n,p:0,node};selected=pick();
  streak=n===cap?Math.min(5,streak+1):0;
- const rescue=waiting[i]===0&&blocked===i; if(rescue){blocked=-1;cleared++}
+ const rescue=waiting[i]===0&&blocked===i; if(rescue){cleared++;blocked=-1}
+ trips[k].inJam=k===2&&(blocked===i||rescue);
+ if(job&&job.i===i&&job.k===k&&n===cap&&!job.sent){job.sent=true;trips[k].mission=true;banner.textContent='★ '+job.title+' · On the way…'}
+ else if(job&&!job.sent&&job.i===i&&waiting[i]<transit[job.k][1]){job.restock=time+3}
  const bonus=streak*5+(rescue?80:0);points+=bonus;
  tell((rescue?'Street cleared +'+bonus+' · ':bonus?'Full group +'+bonus+' · ':'')+n+' left '+stops[i],1.5);
  paint()
@@ -884,20 +912,22 @@ function runTraffic(){beginArc(2);
  cleanup();const total=sum(),win=total>=80;
  points+=Math.max(0,Math.ceil(60-time))*5;
  let best=points;
- try{best=Math.max(Number(localStorage.getItem('gt.transport.best'))||0,points);localStorage.setItem('gt.transport.best',best)}catch{}
- if(win){finishArc(2,time);award(2)}
+ try{best=Math.max(Number(localStorage.getItem('gt.transport.best.v2'))||0,points);localStorage.setItem('gt.transport.best.v2',best)}catch{}
+ if(win){finishArc(2,time);award(2,true)}
  wrap(trafficCSS+`<div class="transit" style="text-align:center">${trafficCover()}<div class="seal ${win?'got':''}">${win?'TRANSIT':'TIME'}</div>
  <div class="caps">${win?'Stamp earned · '+Math.ceil(time)+' seconds':'Time up · Try another shift'}</div>
  <div class="stats"><span><strong>${total}/80</strong>Arrivals</span><span><strong>${points}</strong>Points</span><span><strong>${best}</strong>Best</span></div>
  <p>${loads[0]} by bus · ${loads[1]} by shuttle · ${loads[2]} on foot<br>Traffic jams cleared · ${cleared}</p>
- <p>${loads[0]?'Your bus moved '+loads[0]+' people. A full bus carries more visitors in one trip, leaving more street space for everyone.':'Try sending the bus to a queue of ten. Use walking groups when roads slow down.'}</p>
- <button class="go" id="repeatT">Play again</button><button class="alt" id="toHomeT">Passport · ${stamps.length}/4 →</button></div>`);
- el('toHomeT').onclick=home;el('repeatT').onclick=runTraffic
+ <div class="rideReview"><b>★ ${doneJobs}/3 missions · ${roadTrips} vehicle trips</b><br>${busTrips?('Your buses carried '+loads[0]+' in '+busTrips+' trips. '+(Math.ceil(loads[0]/5)>busTrips?'Even full shuttles would need '+Math.ceil(loads[0]/5)+' trips for that many people.':'Try saving the bus for queues of ten.')):'Save the bus for crowds of ten.'} ${footInJam?footInJam+' people walked past a jam.':'On short trips, walkers can pass a busy road without waiting.'}</div>
+ <button class="go" id="repeatT">Play again</button><button class="alt" id="toHomeT">${win&&stamps.length===4?'See postcard':'Passport · '+stamps.length+'/4 →'}</button></div>`);
+ el('toHomeT').onclick=win&&stamps.length===4?postcard:home;el('repeatT').onclick=runTraffic
  }
  function frame(){
  if(paused)return;
  const now=performance.now(),dt=Math.min((now-last)/1000,60-time);last=now;time+=dt;
  if(time>=until)blocked=-1;
+ newJob();
+ if(job&&!job.sent&&job.restock<=time){waiting[job.i]=Math.max(waiting[job.i],transit[job.k][1]);job.restock=Infinity;tell('New group at '+stops[job.i])}
  if(time>=next){
  next+=3;events++;
  const at=Math.floor(Math.random()*3);
@@ -910,6 +940,13 @@ function runTraffic(){beginArc(2);
  const t=trips[k];if(!t)continue;
  t.p+=dt/transit[k][2]*(boost>time?2:k!==2&&blocked===t.i ? .42 : 1);
  if(t.p>=1){
+ if(k<2)roadTrips++;if(k===0)busTrips++;if(t.inJam)footInJam+=t.n;
+ if(t.mission){
+ doneJobs++;points+=100;boost=Math.max(boost,time)+3;
+ lanes[job.i].classList.remove('requested');
+ banner.textContent='✓ '+doneJobs+'/3 · '+job.why;job=null;jobAt=time+4;
+ tell('Mission complete · +100 pts · 3s boost',2.7)
+ }
  loads[k]+=t.n;points+=t.n*10;t.node.remove();trips[k]=null;
  if(selected<0)selected=k;
  lanes[t.i].querySelector('.queue').animate([{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:320});
@@ -918,7 +955,7 @@ function runTraffic(){beginArc(2);
  if(sum()>=80||time>=60)return result();
  paint()
  }
- paint();el('returnArc').scrollIntoView({block:'start'});timer=setInterval(frame,40)
+ newJob();paint();el('returnArc').scrollIntoView({block:'start'});timer=setInterval(frame,40)
 }
 
 function intro(i){game=i;if(i===1)return puzzle();if(i===2)return trafficIntro();cityIntro()}
@@ -932,6 +969,13 @@ const tasks=[
  ['🥤','Littering','Cup in the bin. Keep the street clean.',455,1458]
 ];
 const cityCSS=`<style>
+#arc #actionsC:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr) 30px;gap:4px}
+#arc #actionsC button{background:#fff9e8;border:1px solid #886745;border-radius:8px;min-height:44px;padding:3px;color:#47311e;font:bold 13px/1.15 system-ui}
+#arc #actionsC button:disabled{opacity:.45;text-decoration:line-through}
+#arc #town .suspect.targeted{outline:3px dashed #fff7bd;box-shadow:0 0 0 5px #39634e;background:#ffdf7330}
+#arc .city #hintsC[hidden]{display:none}
+@media(max-height:760px){#arc .play .city #town{width:min(100%,46svh)}#arc .city #phrase{font-size:13px}}
+
 #arc .play:has(.city){max-width:500px}
 #arc .play:has(.city) h2{font-size:clamp(23px,4svh,34px);margin:4px 0 8px}
 #arc .city{font:14px/1.35 system-ui}
@@ -961,11 +1005,19 @@ const cityCSS=`<style>
 #arc .city #finishC strong{font:bold 25px Georgia}
 #arc .city #finishC p{margin:5px}
 </style>`;
+const choicesC=[
+ [['Step down','Old walls can chip under a climber’s shoes.'],['Climb barefoot','Even without shoes, climbing can damage the wall.'],['Climb higher','The wall is fragile. Take the photo from ground level.']],
+ [['Lower camera','A doorway opens into someone’s home. Ask before taking photos.'],['Turn off flash','A photo can still invade privacy without a flash.'],['Zoom in','Zooming in still captures a private space.']],
+ [['Speak softly','Families live above these shops. Sound travels upstairs.'],['Shout faster','A short shout can still disturb residents.'],['Use a speaker','A speaker carries the noise into nearby homes.']],
+ [['Put paint away','Changing a mural covers the artist’s original work.'],['Add initials','Even a small signature covers part of the mural.'],['Use chalk','Chalk can leave marks on a porous wall.']],
+ [['Move bags aside','A clear path lets people with strollers and wheelchairs pass.'],['Stack bags here','A smaller pile still blocks the walkway.'],['Leave a sign','A warning cannot give a wheelchair room to pass.']],
+ [['Pick up cup','A discarded cup can wash into a drain. Use a bin or carry it out.'],['Kick it aside','Wind can carry loose cups into drains.'],['Hide it in plants','Hidden litter is still litter. Take it to a bin.']]
+];
 function cityIntro(){
  wrap(cityCSS+`<div class="city"><div class="caps">Spot the irresponsible tourist</div><div style="border-radius:12px;overflow:hidden;margin:10px auto">${cityCover}</div>
- <p>Find six problems in 40 seconds. Tap the people to help them change what they’re doing.</p>
+ <p>Find six problems. Tap a tourist, then choose what they should do. Get it right on the first try for 2 extra seconds.</p>
  <div class="stops">${tasks.map(([icon,label])=>`<span><b class="ico">${icon}</b>${label}</span>`).join('')}</div>
- <p>Need a hint? Tap an icon during the game.</p><button class="go" id="cityStart" disabled>Loading…</button></div>`);
+ <p>Start with 40 seconds. Tap an icon for a hint.</p><button class="go" id="cityStart" disabled>Loading…</button></div>`);
  const btn=el('cityStart'),picture=new Image();
  picture.onload=()=>{btn.disabled=false;btn.textContent='Start · 40s';btn.onclick=cityPlay};
  picture.onerror=()=>{btn.disabled=false;btn.textContent='Reload scene';btn.onclick=cityIntro};
@@ -976,21 +1028,47 @@ function cityPlay(){beginArc(3);
  wrap(cityCSS+`<div class="city"><div class="strip"><span id="tallyC">0 / 6 found</span><span id="timeC">40s</span><button class="alt" id="pauseC">Pause</button></div>
  <div class="barC"><div id="sandC"></div></div>
  <div id="town"><svg class="art" viewBox="0 220 1024 1280" aria-hidden="true"><image class="hue" href="oldtown.webp" width="1024" height="1536"/><g id="townCast"></g></svg></div>
- <div class="clues">${tasks.map(([icon,label],i)=>`<button aria-label="Hint: ${label}" title="${label}" id="clue${i}">${icon}</button>`).join('')}</div><div id="phrase" aria-live="polite">Tap a tourist · Tap an icon for a hint</div></div>`);
+ <div id="actionsC" hidden></div><div class="clues" id="hintsC">${tasks.map(([icon,label],i)=>`<button aria-label="Hint: ${label}" title="${label}" id="clue${i}">${icon}</button>`).join('')}</div><div id="phrase" aria-live="polite">Tap a tourist, then choose an action.</div></div>`);
  const town=el('town'),cast=el('townCast'),phrase=el('phrase'),pause=el('pauseC'),found=tasks.map(()=>null);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let elapsed=0,last=performance.now(),paused=false,finished=false,remaining=6,hints=0,lastDraw=-1,wonAt=0;
+ let limit=40,active=-1,perfect=0;
+ let lastFix=0;const alternatives=['Stay on the ground','Ask permission first','Switch to a quiet chat','Sketch in a notebook','Keep the path clear','Carry it to a bin'];
+ const fixes=alternatives.map((alt,i)=>Math.random()<.5?alt:choicesC[i][0][0]);
+ const errors=tasks.map(()=>0),actions=el('actionsC'),hintsRow=el('hintsC');
+ function deselect(){
+ if(active>=0)hits[active].classList.remove('targeted');
+ active=-1;actions.hidden=true;hintsRow.hidden=false
+ }
+ function inspect(i){
+ if(paused||finished||found[i]!=null||elapsed>=limit)return;
+ if(active===i){deselect();phrase.textContent='Tap a tourist or use a hint.';return}
+ deselect();active=i;hits[i].classList.add('targeted');
+ hintsRow.hidden=true;actions.hidden=false;actions.replaceChildren();
+ phrase.textContent=tasks[i][1]+' · What should they do?';
+ const ids=[0,1,2];for(let j=2;j>0;j--){const k=Math.floor(Math.random()*(j+1));[ids[k],ids[j]]=[ids[j],ids[k]]}
+ ids.forEach(j=>{
+ const btn=document.createElement('button');btn.textContent=j?choicesC[i][j][0]:fixes[i];
+ btn.onclick=()=>{
+ if(active!==i||paused||finished||elapsed>=limit)return;
+ if(j){errors[i]++;btn.disabled=true;phrase.textContent=choicesC[i][j][1];return}
+ if(!errors[i]){limit+=2;perfect++}
+ lastFix=i;deselect();fix(i);phrase.textContent=(!errors[i]?'+2s · ':'')+choicesC[i][0][1]
+ };actions.append(btn)
+ });
+ const cancel=document.createElement('button');cancel.textContent='×';cancel.setAttribute('aria-label','Back to hints');cancel.onclick=()=>inspect(i);actions.append(cancel)
+ }
  const clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
  const hits=tasks.map(([icon,label,tip,x,y],i)=>{
  const b=document.createElement('button'),w=[167,164,212,195,339,211][i],h=[224,205,192,219,219,194][i];
  b.className='suspect';b.setAttribute('aria-label',label);b.dataset.scene=i;
  Object.assign(b.style,{left:(x-w*.5)/10.24+'%',top:(y-h+24-220)/12.8+'%',width:w/10.24+'%',height:h/12.8+'%'});
- b.onclick=()=>fix(i);town.append(b);
+ b.onclick=()=>inspect(i);town.append(b);
  el('clue'+i).onclick=()=>{if(paused||finished||found[i]!=null)return;hints++;phrase.textContent=label;b.classList.remove('hint');void b.offsetWidth;b.classList.add('hint')};
  return b
  });
  function fix(i){
- if(paused||finished||found[i]!=null||elapsed>=40)return;
+ if(paused||finished||found[i]!=null||elapsed>=limit)return;
  found[i]=elapsed;remaining--;hits[i].hidden=true;const clue=el('clue'+i);
  clue.textContent='✓';clue.disabled=true;clue.setAttribute('aria-label',tasks[i][1]+' resolved');
  el('tallyC').textContent=(6-remaining)+' / 6 found';phrase.textContent=tasks[i][2];
@@ -1038,26 +1116,26 @@ function cityPlay(){beginArc(3);
  function togglePause(){
  if(finished||!remaining)return;
  paused=!paused;last=performance.now();pause.textContent=paused?'Resume':'Pause';town.classList.toggle('paused',paused);
- hits.forEach(b=>b.disabled=paused)
+ hits.forEach(b=>b.disabled=paused);actions.hidden=paused||active<0;if(paused)phrase.textContent='Paused';else phrase.textContent=active<0?'Tap a tourist.':tasks[active][1]+' · Choose an action.'
  }
  function hideCity(){if(document.hidden&&!paused)togglePause()}
  function results(win){
- finished=true;clean();pause.hidden=true;hits.forEach(b=>b.hidden=true);
- phrase.textContent=win?'All six fixed · Thank you for respecting George Town!':'Still to find: '+tasks.filter((_,i)=>found[i]==null).map(x=>x[1]).join(' · ');
+ finished=true;deselect();clean();pause.hidden=true;hits.forEach(b=>b.hidden=true);
+ phrase.textContent=win?perfect+' of 6 right on the first try · '+(perfect*2)+' bonus seconds':'Still to find: '+tasks.filter((_,i)=>found[i]==null).map(x=>x[1]).join(' · ');
  const card=document.createElement('div');card.id='finishC';
- card.innerHTML=`<strong>${win?'Street restored!':'Time’s up!'}</strong><p>${win?'CITY stamp · '+Math.ceil(wonAt)+'s · '+hints+(hints===1?' hint':' hints'):(6-remaining)+' of 6 found'}</p><button class="go" id="cityDone">${win?(stamps.length===4?'See postcard':'Passport →'):'Try again'}</button><button class="alt" id="cityMore">${win?'Replay':'Arcade'}</button>`;
+ card.innerHTML=`<strong>${win?'Street restored!':'Time’s up!'}</strong><p>${win?'CITY stamp · '+Math.ceil(wonAt)+'s · '+hints+(hints===1?' hint':' hints'):(6-remaining)+' of 6 found'}</p><p style="font-size:13px;line-height:1.3">${choicesC[win?(perfect===6?lastFix:errors.indexOf(Math.max(...errors))):found.indexOf(null)][0][1]}</p><button class="go" id="cityDone">${win?(stamps.length===4?'See postcard':'Passport →'):'Try again'}</button><button class="alt" id="cityMore">${win?'Replay':'Arcade'}</button>`;
  town.append(card);
  el('cityDone').onclick=win?(stamps.length===4?postcard:home):cityPlay;
  el('cityMore').onclick=win?cityPlay:home;
- if(win&&stamps.length===4)setTimeout(()=>{if(card.isConnected&&!el('souvenir'))postcard()},1300)
+
  }
  function tickCity(){
  if(paused||finished)return;
  const now=performance.now();elapsed+=(now-last)/1000;last=now;
  if(remaining){
- el('timeC').textContent=Math.max(0,Math.ceil(40-elapsed))+'s';
- el('sandC').style.transform='scaleX('+clamp(1-elapsed/40)+')';
- if(elapsed>=40){draw();results(false);return}
+ el('timeC').textContent=Math.max(0,Math.ceil(limit-elapsed))+'s';
+ el('sandC').style.transform='scaleX('+clamp(1-elapsed/limit)+')';
+ if(elapsed>=limit){draw();results(false);return}
  }
  if(elapsed-lastDraw>.05 && (lastDraw<0||found.some(v=>v!=null&&elapsed-v<2.6)||(!reduced&&found.slice(0,4).some(v=>v===null)&&elapsed-lastDraw>.11))){draw();lastDraw=elapsed}
  if(!remaining&&elapsed-wonAt>2.65){draw();results(true)}
