@@ -69,22 +69,22 @@ return group(i*150,146,
 (night?'<g opacity=".37">'+R(0,0,150,220,'#172347')+'</g>':'')+
 (restored?group(75,11,R(-25,-9,50,18,['#294c40','#933c26','#27415c'][Math.floor((p-rank-1)/8)%3],2)+label(0,4,['TEH','KAIN','KOPI','BUNGA','ROTI','BUKU','NASI','SENI'][i],10,cream)):'')+
 rep(3,k=>l>rank+8*(k+1)?'<g opacity=".55">'+R(24+43*k,45,21,36,gold,8)+O(35+43*k,61,35,'url(#halo)')+'</g>':'')+
-(l>rank?group(75,130,`<g>${pulse(.68,1,3+i%3)}`+O(0,0,58,'url(#halo)')+O(0,0,8,['#ffb12d','#ef7853','#7fd4bd'][Math.floor((l-rank-1)/32)%3])+O(0,0,4,cream)+'</g>'):''))
+(l>rank?group([80,80,75,74,79,80,75,80][i],130,`<g>${pulse(.68,1,3+i%3)}`+O(0,0,58,'url(#halo)')+O(0,0,8,['#ffb12d','#ef7853','#7fd4bd'][Math.floor((l-rank-1)/32)%3])+O(0,0,4,cream)+'</g>'):''))
 })+
 stroke('M0 6Q600 90 1200 6',ink,1.7)+rep(17,i=>{const x=40+70*i,y=6+42*(1-((x-600)/600)**2)
 return group(x,y,`<g><animateTransform attributeName="transform" type="rotate" values="-5;6;-5" dur="${4+i%3}s" repeatCount="indefinite"/>`+R(-1,0,2,11,ink)+D('M-9 9H9L0 25Z',[red,'#f5bf63','#386a61',cream][i%4])+'</g>')})+
 rep(9,i=>`<g>${slide(i%2?1250:-50,i%2?-50:1250,64+i*3,7+i*23)}`+group(0,348+i%3*4,rep(2,j=>`<g><animateTransform attributeName="transform" type="rotate" values="-24 0 -11;24 0 -11;-24 0 -11" dur="1s" begin="-${j*.5}s" repeatCount="indefinite"/>`+R(-2,-12,4,13,ink,2)+'</g>')+R(-6,-26,12,17,colors[i%5],5)+O(0,-30,6,'#cf8859')+D('M-7 -30Q-7 -43 6 -35L7 -32L-3 -32L-5 -27Z',ink)+R(-4,-22,6,10,cream,2))+'</g>')+
 rep(10,i=>group(60+order[i]*120,360,i<c?D('M-12 -10H12L9 0H-9Z',tile)+O(0,-15,12,'#347856')+rep(3,k=>O(-7+7*k,-17-5*(k%2),4,colors[(k+Math.floor((c-i-1)/10))%5])):D('M-8 0l5 -9 5 3 4 6Z','#665960')+R(9,-4,8,4,'#eee0b3')))+
 R(0,366,1200,65,'#595751')+`<g opacity=".22">`+crop(0,366,1200,65,0,238,800,26)+'</g>'+rep(24,i=>R(50*i,399,26,2,cream))+
-rep(Math.max(0,8-t),i=>`<g>${slide(1220,-110,34,i*4.25+2)}`+group(0,368,R(12,0,55,24,colors[i%5],11)+R(19,4,41,10,ink,4)+R(38,3,3,12,colors[i%5])+R(0,14,81,16,colors[i%5],6)+R(1,18,8,5,cream,2)+rep(2,j=>O(16+j*48,29,7,ink)+O(16+j*48,29,3,cream)))+'</g>')+
+rep(Math.max(0,8-t),i=>`<g>${slide(1220,-110,34,[1,4.2,9.6,13,17.8,21,26.3,31][i])}`+group(0,368,'<g transform="translate(0 '+(i%3*2)+') scale('+(1-i%3*.075)+')">'+R(i%3===0?6:12,0,i%3===0?68:55,24,colors[i%5],i%3===0?5:11)+R(19,4,41,10,ink,4)+R(38,3,3,12,colors[i%5])+R(0,14,81,16,colors[i%5],6)+R(1,18,8,5,cream,2)+rep(2,j=>O(16+j*48,29,7,ink)+O(16+j*48,29,3,cream))+'</g>')+'</g>')+
 rep(Math.min(3,Math.ceil(t/4)),i=>`<g>${slide(-180,1240,20,10+i*6.67)}`+group(0,378,R(0,0,147,45,[red,"#246257","#a85b39"][Math.floor(t/9)%3],7)+R(0,2,147,31,cream,6)+rep(7,j=>R(j*20+4,6,16,18,ink,3))+R(4,26,140,5,'#42a58b')+label(73,42,'GEORGE TOWN  •  CAT',9,cream)+rep(2,j=>O(20+j*106,44,9,ink)+O(20+j*106,44,4,cream)))+'</g>')+
 R(0,431,1200,109,'#316f76')+
-rep(8,i=>crop(i*150,431,151,109,262,114,105,77))+
+rep(8,i=>i%2?'<g transform="translate('+((i+1)*150)+' 0) scale(-1 1)">'+crop(0,431,151,109,270,117,75,72)+'</g>':crop(i*150,431,151,109,270,117,75,72))+
 `<g opacity="${night?.68:.26}">`+R(0,431,1200,109,'#132e49')+'</g>'+
 rep(76,i=>`<g>${pulse(.08,.58,2+i%4)}`+R(i*187%1200,442+i*29%95,7+i%31,1.5,i%5?'#81c5ba':gold,1)+'</g>')+
 crop(0,426,1200,16,0,227,800,12)+
 `<g>${slide(-224,1240,68,28)}<g><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="3s" repeatCount="indefinite"/>`+
-group(0,429,`<clipPath id="boat"><path d="M2 76L19 76L20 53L35 53L41 39L52 39L54 33L103 33L105 6L108 6L110 33L154 33L158 40L174 40L178 53L195 53L197 76L210 76L199 95H9Z"/></clipPath><g clip-path="url(#boat)">`+crop(0,0,214,99,368,0,428,198)+'</g>'+R(-26,97,232,2,cream))+'</g></g>'
+group(0,429,`<clipPath id="boat"><path d="M2 76L19 76L20 53L35 53L41 39L52 39L54 33L103 33L105 6L108 6L110 33L154 33L158 40L174 40L178 53L195 53L197 76L210 76L199 95H9Z"/></clipPath><g clip-path="url(#boat)">`+crop(0,0,214,99,368,0,428,198)+'</g>'+stroke('M-35 96q17 -2 34 0t34 0M-15 100h32M158 97q20 2 42 0',cream,1.2))+'</g></g>'
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('town').unpauseAnimations?.()
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('town').pauseAnimations()
 $('count').textContent=all
