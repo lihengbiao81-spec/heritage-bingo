@@ -493,6 +493,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #arc small{font-size:13px;line-height:1.35;display:block;margin:4px}
 #arc .trip span,#arc .caps{font:bold 12px/1.4 system-ui;letter-spacing:.12em;color:#984732;text-transform:uppercase}
 #arc .trip span{margin:auto 4px 3px;padding-top:10px}
+#arc .kopiLink{display:inline-flex;gap:5px;align-items:center;color:#704328;font:bold 14px Georgia;text-decoration:none;padding:0 9px;border-radius:5px}
+#arc .kopiLink svg{width:42px;transition:transform .28s}#arc .kopiLink:hover svg,#arc .kopiLink:focus svg{transform:rotate(-9deg) translateY(-4px)}#arc .kopiLink:hover{background:#f4deb2}
+#arc .challenge{display:block;margin:8px auto;padding:9px 12px;color:#365c46;border:1px dashed #76917d;border-radius:9px;background:#fff8e7;font-size:14px;text-align:center;cursor:pointer}
+#arc .challenge input{accent-color:#365c46;vertical-align:middle;margin-right:5px;width:16px;height:16px}
+#arc .challenge:has(:checked){background:#e1ecd7;border-style:solid}#arc .challenge small{margin:2px}
 #arc .book{border-block:1px dashed #997552;padding:14px;background:#fff8e66b}
 #arc .seal{display:inline-grid;place-items:center;width:64px;height:64px;border:2px dashed #b99f80;border-radius:50%;margin:10px 4px;color:#8c735c;font:bold 11px Georgia}
 #arc .got{border:4px double #35634d;color:#35634d;transform:rotate(-11deg);background:#dfe9d6}
@@ -527,9 +532,16 @@ function street(n){
  const puzzle=`<g class="jig" fill="none" stroke-linejoin="round"><path pathLength="1" d="${cuts}" stroke="#432919" stroke-opacity=".75" stroke-width="6"/><path pathLength="1" d="${cuts}" stroke="#fff1c8" stroke-width="3.5"/></g>`;
  return `<div aria-hidden="true" style="width:100%;aspect-ratio:400/244;background:url('${trafficArt}') 83% ${n?'top':'bottom'}/auto 300%;overflow:hidden"><svg viewBox="0 0 400 244" style="display:block;width:100%;height:auto">${n?puzzle:bingo}</svg></div>`
 }
+const kopiKey='gt.kopi.1';
+function kopiCount(){try{return Number(localStorage.getItem(kopiKey))||0}catch{return 0}}
+function kopiLink(){
+ const found=kopiCount()
+ return '<a class="kopiLink" href="./city/?edition=kopi#kopi" aria-label="Follow Kopi to Our George Town"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80" aria-hidden="true"><g stroke="#4b2d23" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke-width="11"/><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke="#e68a38" stroke-width="6"/><path d="M21 70Q16 50 32 34H50Q71 52 62 71Z" fill="#e78b39"/><path d="M25 68Q23 43 37 45Q52 44 52 69" fill="#fff4d6" stroke="none"/><path d="M18 70q2-8 11-4l3 6H19Zm22 2q-1-11 10-6l3 6Z" fill="#fff4d6"/><path d="M13 28L15 6l16 10q8-3 14 0L60 6l2 22q6 24-25 24T13 28Z" fill="#f3a14b"/><path d="M27 35q10-14 20 0l7 9q-18 10-33-1Z" fill="#fff4d6" stroke="none"/><path d="M31 17l2 5m6-6v6m7-4-2 5" stroke="#ad502c"/><path d="M25 29v4m24-4v4M35 37h4l-2 2zm2 2q-3 6-7 2m7-2q2 6 7 2M20 37L5 34m14 8L6 44m50-7 15-3m-15 8 13 2" fill="none" stroke-width="2.4"/><path d="M24 51q13 7 28-1l1 5q-13 7-29 1Z" fill="#306e5b" stroke-width="2"/><circle cx="37" cy="57" r="4" fill="#fbd26a" stroke-width="2"/></g></svg><span>'+(found>=3?'Kopi’s souvenir ticket ↗':found?'Follow Kopi · '+found+'/3 →':'Where’s Kopi? →')+'</span></a>'
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&a.querySelector('.book'))home()});
 function home(){
 clearInterval(timer);mode(false);document.title='Heritage Arcade | Travel Beyond the Post';
-a.innerHTML=`<div class="arcHead"><div><div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1></div><a class="arcBus arcCity" href="./city/" aria-label="Our George Town · Shared city"><svg viewBox="0 0 90 76" fill="none" stroke="#583828" stroke-width="2.5" stroke-linejoin="round"><path d="M3 68h84M8 66V33h73v33" fill="#f7bb63"/><path d="M4 34l7-11h67l8 11z" fill="#d65e39"/><path d="M31 66V19L45 9l14 10v47" fill="#78ab97"/><path d="M27 21L45 6l18 15" stroke-width="5"/><path d="M14 41h10v12H14zm52 0h10v12H66z" fill="#ffeab0"/><circle cx="45" cy="30" r="8" fill="#ffdc89"><animate attributeName="fill" values="#ffdc89;#ffffed;#ffdc89" dur="2.5s" repeatCount="indefinite"/></circle><path d="M45 25v5l4 2M38 66V51a7 7 0 0 1 14 0v15" fill="#654237"/></svg><span>Our George Town</span></a><a class="arcBus" href="./trails/" aria-label="Travel Beyond the Post | George Town by Bus">
+a.innerHTML=`<div class="arcHead"><div><div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1></div><a class="arcBus arcCity" href="./city/?edition=kopi" aria-label="Our George Town · Shared city"><svg viewBox="0 0 90 76" fill="none" stroke="#583828" stroke-width="2.5" stroke-linejoin="round"><path d="M3 68h84M8 66V33h73v33" fill="#f7bb63"/><path d="M4 34l7-11h67l8 11z" fill="#d65e39"/><path d="M31 66V19L45 9l14 10v47" fill="#78ab97"/><path d="M27 21L45 6l18 15" stroke-width="5"/><path d="M14 41h10v12H14zm52 0h10v12H66z" fill="#ffeab0"/><circle cx="45" cy="30" r="8" fill="#ffdc89"><animate attributeName="fill" values="#ffdc89;#ffffed;#ffdc89" dur="2.5s" repeatCount="indefinite"/></circle><path d="M45 25v5l4 2M38 66V51a7 7 0 0 1 14 0v15" fill="#654237"/></svg><span>Our George Town</span></a><a class="arcBus" href="./trails/" aria-label="Travel Beyond the Post | George Town by Bus">
 <svg viewBox="0 0 112 65" aria-hidden="true" stroke="#402f25" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 <path d="M6 55H107" stroke="#97704b"/><path class="road" d="M16 60H98" stroke="#ad835a" stroke-dasharray="10 8"/>
 <g class="ride"><path d="M5 31h8M1 38h11M9 45h4" stroke="#a85234"/>
@@ -540,7 +552,7 @@ a.innerHTML=`<div class="arcHead"><div><div class="caps">Zone 2 · George Town, 
 <path d="M26 28l3-3m14 3 3-3m14 3 3-3m29 5 5-5" stroke="#fff6df"/>
 <rect x="71" y="6" width="26" height="13" rx="3" fill="#422d20"/><text x="84" y="16" fill="#ffdd84" stroke="none" font-family="monospace" font-weight="bold" font-size="11" text-anchor="middle">303</text>
 <path d="M102 23h5v6" fill="none"/><circle cx="99" cy="41" r="3" fill="#ffcc58"/><path d="M21 40h36" stroke="#f7d887"/></g>
-<g fill="#392f2a"><circle cx="34" cy="49" r="6"/><circle cx="89" cy="49" r="6"/></g><g fill="#efcd92" stroke="none"><circle cx="34" cy="49" r="3"/><circle cx="89" cy="49" r="3"/></g></g></svg><span>George Town by Bus ↗</span></a></div><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${i===2?trafficCover():i===3?cityCover:street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span style="--stampDelay:${i*110+120}ms" class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small></div>${stamps.length?'<button class="alt" id="clearPass">New visitor</button>':''}<button class="alt" id="arcOverview">Statistics</button>`;
+<g fill="#392f2a"><circle cx="34" cy="49" r="6"/><circle cx="89" cy="49" r="6"/></g><g fill="#efcd92" stroke="none"><circle cx="34" cy="49" r="3"/><circle cx="89" cy="49" r="3"/></g></g></svg><span>George Town by Bus ↗</span></a></div><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${i===2?trafficCover():i===3?cityCover:street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span style="--stampDelay:${i*110+120}ms" class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small>${kopiLink()}</div>${(stamps.length||kopiCount())?'<button class="alt" id="clearPass">New visitor</button>':''}<button class="alt" id="arcOverview">Statistics</button>`;
 a.querySelectorAll('.trip').forEach((b,i)=>{
  b.onclick=()=>i?intro(i):mode(true);
  const replay=()=>{
@@ -560,7 +572,7 @@ a.querySelectorAll('.trip').forEach((b,i)=>{
   observer.observe(book)
  }
 el('arcOverview').onclick=()=>el('statsBtn').click();if(el('post')){drawOnce();el('post').onclick=postcard}
-if(el('clearPass'))el('clearPass').onclick=()=>{if(confirm('Clear all four arcade stamps for the next visitor?')){stamps=[];chosen=null;newPassport();recordArc('visit');try{localStorage.removeItem(drawKey);localStorage.removeItem(key)}catch{}hide('victory');reset();home()}}
+if(el('clearPass'))el('clearPass').onclick=()=>{if(confirm('Reset stamps and Kopi’s trail for the next visitor? Saved images stay on your device.')){stamps=[];chosen=null;newPassport();recordArc('visit');try{localStorage.removeItem(kopiKey);localStorage.removeItem(drawKey);localStorage.removeItem(key)}catch{}hide('victory');reset();home()}}
 }
 back.onclick=home;
 el('nextPlayer').insertAdjacentHTML('beforebegin','<button class="primary" id="toArc">Collect arcade stamp →</button>');
@@ -813,26 +825,29 @@ const trafficCSS=`<style>
 #arc .transit .stats strong{display:block;font:bold 24px Georgia}
 @media(max-height:740px){#arc .avenue{height:clamp(85px,14svh,106px)}#arc .modes svg{width:48px}}
 </style>`;
+let tightShift=false,residentShift=false;
 function trafficIntro(){
  wrap(trafficCSS+`<div class="transit" style="text-align:center"><div class="caps">George Town · Rush hour</div>
  <div style="width:min(100%,35svh);aspect-ratio:1;overflow:hidden;border-radius:12px;margin:10px auto"><img class="poster" style="height:100%;object-fit:contain" src="${trafficArt}" alt="Penang ferry, Armenian Street and the Esplanade"></div>
  <p>Get <b>80 people</b> to their destinations in <b>60 seconds</b>. Choose a ride, then tap a street to send it.</p>
  <div class="guide">${transit.map(([name,n,s],k)=>`<div>${vehicle(k)}<b>${name}</b><br>${n} people · ${s}s</div>`).join('')}</div>
  <p><b>Three bonus missions</b> appear in random order. Match the ride to the crowd for 100 points and a 3-second boost. Walkers can use a street even when a vehicle is on it.</p>
- <button class="go" id="goTraffic">Start shift →</button><small>Game simulation · Travel times and capacities are fictional.</small></div>`);
- el('goTraffic').onclick=runTraffic
+ <label class="challenge"><input type="checkbox" id="tightT" ${tightShift?'checked':''}><b>Eight rides only</b><small>80 arrivals. Bus and shuttle share 8 trips. Walking is unlimited.</small></label><button class="go" id="goTraffic">Start shift →</button><small>Game simulation · Travel times and capacities are fictional.</small></div>`);
+ el('goTraffic').onclick=()=>{tightShift=el('tightT').checked;runTraffic()}
 }
 function runTraffic(){beginArc(2);
  clearInterval(timer);
  wrap(trafficCSS+`<div class="transit"><div class="hud"><span id="rideCount">0 / 80 arrived</span><span id="combo">0 pts</span><span id="secs">60s</span><button id="pauseT">Pause</button></div><div class="tbar"><i id="rideBar" style="width:0"></i></div>
  <div class="bulletin" id="tipT" aria-live="polite">Bus ready · Tap a street to pick up visitors.</div>
- <div class="job" id="missionT" aria-live="polite"></div>
+ <div id="budgetT" style="font:bold 13px system-ui;text-align:center;color:#86422c" ${tightShift?'':'hidden'}></div><div class="job" id="missionT" aria-live="polite"></div>
  ${stops.map((n,i)=>`<button class="avenue" style="--y:${i*50}%" id="stop${i}"><span class="facade"></span><span class="asphalt"></span><span class="place">${n}</span><span class="queue"></span><span class="waiters"></span><span class="block" hidden></span></button>`).join('')}
  <div class="modes">${transit.map(([name,n,s],i)=>`<button id="ride${i}">${vehicle(i)}<strong>${name}</strong><span></span><i></i></button>`).join('')}</div>
  <button id="lightT" class="quick">Green light × 2 · Speed up all routes</button></div>`);
  const lanes=stops.map((_,i)=>el('stop'+i)),modes=transit.map((_,i)=>el('ride'+i)),waiting=[11,6,4],trips=[null,null,null],loads=[0,0,0],lastQ=[-1,-1,-1],msg=el('tipT'),light=el('lightT');
  let time=0,last=performance.now(),next=3,selected=0,points=0,streak=0,lights=2,boost=0,blocked=-1,until=0,paused=false,notice=3,events=0,cleared=0;
- const sum=()=>loads.reduce((a,b)=>a+b,0),pick=()=>trips.findIndex(x=>!x);
+ let rides=8;
+ const allowed=k=>!tightShift||k===2||rides>0;
+ const sum=()=>loads.reduce((a,b)=>a+b,0),pick=()=>trips.findIndex((x,k)=>!x&&allowed(k));
  const tell=(s,d=2)=>{msg.textContent=s;notice=time+d};
  const jobs=[
  {k:0,title:'Tour group',goal:'Move 10 in one trip',why:'One full bus carries two shuttle loads.'},
@@ -843,6 +858,8 @@ function runTraffic(){beginArc(2);
  let job=null,doneJobs=0,jobAt=0,prevLane=-1,roadTrips=0,busTrips=0,footInJam=0;
  const banner=el('missionT');
  function newJob(){
+ if(tightShift&&!rides&&job&&!job.sent&&job.k!==2){lanes[job.i].classList.remove('requested');job=null;banner.textContent='Walk the last stretch · 3 people at a time'}
+ if(tightShift&&!rides){if(!jobs.some(x=>x.k===2))return;jobs.splice(0,jobs.length,...jobs.filter(x=>x.k===2))}
  if(!jobs.length||job||time<jobAt)return;
  const i=prevLane<0?Math.floor(Math.random()*3):(prevLane+1+Math.floor(Math.random()*2))%3;
  prevLane=i;job={...pickJob(),i};
@@ -853,6 +870,7 @@ function runTraffic(){beginArc(2);
  }
  const jams=['Ferry just docked','Mural photo rush','Sunset crowd'];
  function paint(){
+ if(tightShift)el('budgetT').textContent=rides?('Vehicle trips left · '+rides+'/8  '+('●'.repeat(rides))):'No rides left · Keep walking!';
  el('rideCount').textContent=sum()+' / 80 arrived';el('rideBar').style.width=Math.min(100,sum()/80*100)+'%';
  el('secs').textContent=Math.ceil(60-time)+'s';el('secs').style.color=time>49?'#ab3425':'inherit';
  el('combo').textContent=points+' pts'+(streak>=2?' ×'+streak:'');
@@ -867,8 +885,9 @@ function runTraffic(){beginArc(2);
  if(!jam.hidden)jam.textContent='Slow · '+Math.ceil(until-time)+'s'
  });
  modes.forEach((b,i)=>{
- const t=trips[i];b.disabled=!!t||paused;b.setAttribute('aria-pressed',String(i===selected));
+ const t=trips[i];b.disabled=!!t||paused||!allowed(i);b.setAttribute('aria-pressed',String(i===selected));
  b.querySelector('span').textContent=t?'On route · '+Math.floor(t.p*100)+'%':transit[i][1]+' seats · '+transit[i][2]+'s';
+ if(!t&&!allowed(i))b.querySelector('span').textContent='No trips left';
  if(!t&&i===2)b.querySelector('span').textContent='3 people · 4s';
  b.querySelector('i').style.width=t?t.p*100+'%':'0%';
  if(t)t.node.style.transform='translateX('+(t.p*432-40)+'%)'
@@ -882,6 +901,8 @@ function runTraffic(){beginArc(2);
  if(selected!==2&&trips.slice(0,2).some(t=>t?.i===i))return tell('Road occupied · Try another stop or walk.');
  if(!waiting[i])return tell('No one waiting here. Pick another stop.');
  const k=selected,cap=transit[k][1],n=Math.min(cap,waiting[i]);
+ if(!allowed(k))return;
+ if(k<2&&tightShift)rides--;
  waiting[i]-=n;
  const node=document.createElement('span');node.className='moving';node.innerHTML=vehicle(k)+'<em>'+n+'</em>';
  node.style.bottom=(k===2?'16%':k===1?'2%':'0');lanes[i].append(node);
@@ -911,16 +932,16 @@ function runTraffic(){beginArc(2);
  function result(){
  cleanup();const total=sum(),win=total>=80;
  points+=Math.max(0,Math.ceil(60-time))*5;
- let best=points;
- try{best=Math.max(Number(localStorage.getItem('gt.transport.best.v2'))||0,points);localStorage.setItem('gt.transport.best.v2',best)}catch{}
+ let best=points;const scoreKey=tightShift?'gt.transport.8':'gt.transport.best.v2';
+ try{best=Math.max(Number(localStorage.getItem(scoreKey))||0,points);localStorage.setItem(scoreKey,best)}catch{}
  if(win){finishArc(2,time);award(2,true)}
  wrap(trafficCSS+`<div class="transit" style="text-align:center">${trafficCover()}<div class="seal ${win?'got':''}">${win?'TRANSIT':'TIME'}</div>
  <div class="caps">${win?'Stamp earned · '+Math.ceil(time)+' seconds':'Time up · Try another shift'}</div>
  <div class="stats"><span><strong>${total}/80</strong>Arrivals</span><span><strong>${points}</strong>Points</span><span><strong>${best}</strong>Best</span></div>
  <p>${loads[0]} by bus · ${loads[1]} by shuttle · ${loads[2]} on foot<br>Traffic jams cleared · ${cleared}</p>
- <div class="rideReview"><b>★ ${doneJobs}/3 missions · ${roadTrips} vehicle trips</b><br>${busTrips?('Your buses carried '+loads[0]+' in '+busTrips+' trips. '+(Math.ceil(loads[0]/5)>busTrips?'Even full shuttles would need '+Math.ceil(loads[0]/5)+' trips for that many people.':'Try saving the bus for queues of ten.')):'Save the bus for crowds of ten.'} ${footInJam?footInJam+' people walked past a jam.':'On short trips, walkers can pass a busy road without waiting.'}</div>
- <button class="go" id="repeatT">Play again</button><button class="alt" id="toHomeT">${win&&stamps.length===4?'See postcard':'Passport · '+stamps.length+'/4 →'}</button></div>`);
- el('toHomeT').onclick=win&&stamps.length===4?postcard:home;el('repeatT').onclick=runTraffic
+ <div class="rideReview"><b>${tightShift?'Eight rides · ':''}★ ${doneJobs}/3 missions · ${roadTrips} vehicle trips</b><br>${busTrips?('Your buses carried '+loads[0]+' in '+busTrips+' trips. '+(Math.ceil(loads[0]/5)>busTrips?'Even full shuttles would need '+Math.ceil(loads[0]/5)+' trips for that many people.':'Try saving the bus for queues of ten.')):'Save the bus for crowds of ten.'} ${footInJam?footInJam+' people walked past a jam.':'On short trips, walkers can pass a busy road without waiting.'}</div>
+ <button class="go" id="repeatT">Play again</button><button class="alt" id="changeT">Modes</button><button class="alt" id="toHomeT">${win&&stamps.length===4?'See postcard':'Passport · '+stamps.length+'/4 →'}</button></div>`);
+ el('toHomeT').onclick=win&&stamps.length===4?postcard:home;el('repeatT').onclick=runTraffic;el('changeT').onclick=trafficIntro
  }
  function frame(){
  if(paused)return;
@@ -948,7 +969,7 @@ function runTraffic(){beginArc(2);
  tell('Mission complete · +100 pts · 3s boost',2.7)
  }
  loads[k]+=t.n;points+=t.n*10;t.node.remove();trips[k]=null;
- if(selected<0)selected=k;
+ if(selected<0)selected=pick();
  lanes[t.i].querySelector('.queue').animate([{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:320});
  }
  }
@@ -969,6 +990,7 @@ const tasks=[
  ['🥤','Littering','Cup in the bin. Keep the street clean.',455,1458]
 ];
 const cityCSS=`<style>
+#arc #voiceC[hidden]{display:none}#arc .city.voices #town{width:min(100%,43svh)}#arc .city.voices #phrase{font-size:13px}
 #arc #actionsC:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr) 30px;gap:4px}
 #arc #actionsC button{background:#fff9e8;border:1px solid #886745;border-radius:8px;min-height:44px;padding:3px;color:#47311e;font:bold 13px/1.15 system-ui}
 #arc #actionsC button:disabled{opacity:.45;text-decoration:line-through}
@@ -1013,37 +1035,53 @@ const choicesC=[
  [['Move bags aside','A clear path lets people with strollers and wheelchairs pass.'],['Stack bags here','A smaller pile still blocks the walkway.'],['Leave a sign','A warning cannot give a wheelchair room to pass.']],
  [['Pick up cup','A discarded cup can wash into a drain. Use a bin or carry it out.'],['Kick it aside','Wind can carry loose cups into drains.'],['Hide it in plants','Hidden litter is still litter. Take it to a bin.']]
 ];
+const localVoices=[
+ ['Caretaker','The old plaster is crumbling under someone’s shoes.'],
+ ['Resident','A camera is pointing straight into our home.'],
+ ['Parent','My baby just fell asleep. Who’s making that noise?'],
+ ['Artist','Someone is adding their own colors to my mural.'],
+ ['Neighbor','I can’t get my wheelchair past those suitcases.'],
+ ['Street cleaner','A cup is about to roll into the drain.']
+];
 function cityIntro(){
  wrap(cityCSS+`<div class="city"><div class="caps">Spot the irresponsible tourist</div><div style="border-radius:12px;overflow:hidden;margin:10px auto">${cityCover}</div>
  <p>Find six problems. Tap a tourist, then choose what they should do. Get it right on the first try for 2 extra seconds.</p>
  <div class="stops">${tasks.map(([icon,label])=>`<span><b class="ico">${icon}</b>${label}</span>`).join('')}</div>
- <p>Start with 40 seconds. Tap an icon for a hint.</p><button class="go" id="cityStart" disabled>Loading…</button></div>`);
+ <label class="challenge"><input type="checkbox" id="localC" ${residentShift?'checked':''}><b>Voices of the street</b><small>Follow six residents’ clues in a new order. 55 seconds. Tap the voice for a hint.</small></label><button class="go" id="cityStart" disabled>Loading…</button></div>`);
  const btn=el('cityStart'),picture=new Image();
- picture.onload=()=>{btn.disabled=false;btn.textContent='Start · 40s';btn.onclick=cityPlay};
+ picture.onload=()=>{btn.disabled=false;const check=el('localC');if(!check||!btn.isConnected)return;check.onchange=()=>btn.textContent=check.checked?'Start · 55s':'Start · 40s';check.onchange();btn.onclick=()=>{residentShift=check.checked;cityPlay()}};
  picture.onerror=()=>{btn.disabled=false;btn.textContent='Reload scene';btn.onclick=cityIntro};
  picture.src='oldtown.webp'
 }
 function cityPlay(){beginArc(3);
  clearInterval(timer);
- wrap(cityCSS+`<div class="city"><div class="strip"><span id="tallyC">0 / 6 found</span><span id="timeC">40s</span><button class="alt" id="pauseC">Pause</button></div>
+ wrap(cityCSS+`<div class="city ${residentShift?'voices':''}"><div class="strip"><span id="tallyC">0 / 6 found</span><span id="timeC">40s</span><button class="alt" id="pauseC">Pause</button></div>
  <div class="barC"><div id="sandC"></div></div>
  <div id="town"><svg class="art" viewBox="0 220 1024 1280" aria-hidden="true"><image class="hue" href="oldtown.webp" width="1024" height="1536"/><g id="townCast"></g></svg></div>
- <div id="actionsC" hidden></div><div class="clues" id="hintsC">${tasks.map(([icon,label],i)=>`<button aria-label="Hint: ${label}" title="${label}" id="clue${i}">${icon}</button>`).join('')}</div><div id="phrase" aria-live="polite">Tap a tourist, then choose an action.</div></div>`);
+ <button id="voiceC" class="challenge" style="width:100%;margin:3px 0;padding:5px" hidden></button><div id="actionsC" hidden></div><div class="clues" id="hintsC">${tasks.map(([icon,label],i)=>`<button aria-label="Hint: ${label}" title="${label}" id="clue${i}">${icon}</button>`).join('')}</div><div id="phrase" aria-live="polite">Tap a tourist, then choose an action.</div></div>`);
  const town=el('town'),cast=el('townCast'),phrase=el('phrase'),pause=el('pauseC'),found=tasks.map(()=>null);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let elapsed=0,last=performance.now(),paused=false,finished=false,remaining=6,hints=0,lastDraw=-1,wonAt=0;
- let limit=40,active=-1,perfect=0;
+ let limit=residentShift?55:40,active=-1,perfect=0;
  let lastFix=0;const alternatives=['Stay on the ground','Ask permission first','Switch to a quiet chat','Sketch in a notebook','Keep the path clear','Carry it to a bin'];
  const fixes=alternatives.map((alt,i)=>Math.random()<.5?alt:choicesC[i][0][0]);
  const errors=tasks.map(()=>0),actions=el('actionsC'),hintsRow=el('hintsC');
+ const order=[0,1,2,3,4,5],voice=el('voiceC');
+ if(residentShift){for(let j=5;j>0;j--){const k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}}
+ const request=()=>order.find(i=>found[i]==null);
+ function say(){
+ voice.hidden=!residentShift||!remaining||paused||finished||active>=0;
+ if(!voice.hidden){const [who,line]=localVoices[request()];voice.innerHTML='<b>'+who+'</b> · “'+line+'”'}
+ }
  function deselect(){
  if(active>=0)hits[active].classList.remove('targeted');
- active=-1;actions.hidden=true;hintsRow.hidden=false
+ active=-1;actions.hidden=true;hintsRow.hidden=residentShift;say()
  }
  function inspect(i){
  if(paused||finished||found[i]!=null||elapsed>=limit)return;
- if(active===i){deselect();phrase.textContent='Tap a tourist or use a hint.';return}
- deselect();active=i;hits[i].classList.add('targeted');
+ if(residentShift&&request()!==i){phrase.textContent='Look again · Which visitor is affecting this resident?';return}
+ if(active===i){deselect();phrase.textContent=residentShift?'Tap the clue for a hint.':'Tap a tourist or use a hint.';return}
+ deselect();active=i;say();hits[i].classList.add('targeted');
  hintsRow.hidden=true;actions.hidden=false;actions.replaceChildren();
  phrase.textContent=tasks[i][1]+' · What should they do?';
  const ids=[0,1,2];for(let j=2;j>0;j--){const k=Math.floor(Math.random()*(j+1));[ids[k],ids[j]]=[ids[j],ids[k]]}
@@ -1069,7 +1107,7 @@ function cityPlay(){beginArc(3);
  });
  function fix(i){
  if(paused||finished||found[i]!=null||elapsed>=limit)return;
- found[i]=elapsed;remaining--;hits[i].hidden=true;const clue=el('clue'+i);
+ found[i]=elapsed;remaining--;say();hits[i].hidden=true;const clue=el('clue'+i);
  clue.textContent='✓';clue.disabled=true;clue.setAttribute('aria-label',tasks[i][1]+' resolved');
  el('tallyC').textContent=(6-remaining)+' / 6 found';phrase.textContent=tasks[i][2];
  const ok=document.createElement('span');ok.className='badge';ok.textContent='✓';ok.style.left=tasks[i][3]/10.24+'%';ok.style.top=(tasks[i][4]-360)/12.8+'%';town.append(ok);
@@ -1116,17 +1154,17 @@ function cityPlay(){beginArc(3);
  function togglePause(){
  if(finished||!remaining)return;
  paused=!paused;last=performance.now();pause.textContent=paused?'Resume':'Pause';town.classList.toggle('paused',paused);
- hits.forEach(b=>b.disabled=paused);actions.hidden=paused||active<0;if(paused)phrase.textContent='Paused';else phrase.textContent=active<0?'Tap a tourist.':tasks[active][1]+' · Choose an action.'
+ hits.forEach(b=>b.disabled=paused);actions.hidden=paused||active<0;say();if(paused)phrase.textContent='Paused';else phrase.textContent=active<0?'Tap a tourist.':tasks[active][1]+' · Choose an action.'
  }
  function hideCity(){if(document.hidden&&!paused)togglePause()}
  function results(win){
  finished=true;deselect();clean();pause.hidden=true;hits.forEach(b=>b.hidden=true);
  phrase.textContent=win?perfect+' of 6 right on the first try · '+(perfect*2)+' bonus seconds':'Still to find: '+tasks.filter((_,i)=>found[i]==null).map(x=>x[1]).join(' · ');
  const card=document.createElement('div');card.id='finishC';
- card.innerHTML=`<strong>${win?'Street restored!':'Time’s up!'}</strong><p>${win?'CITY stamp · '+Math.ceil(wonAt)+'s · '+hints+(hints===1?' hint':' hints'):(6-remaining)+' of 6 found'}</p><p style="font-size:13px;line-height:1.3">${choicesC[win?(perfect===6?lastFix:errors.indexOf(Math.max(...errors))):found.indexOf(null)][0][1]}</p><button class="go" id="cityDone">${win?(stamps.length===4?'See postcard':'Passport →'):'Try again'}</button><button class="alt" id="cityMore">${win?'Replay':'Arcade'}</button>`;
+ card.innerHTML=`<strong>${win?'Street restored!':'Time’s up!'}</strong><p>${win?'CITY stamp · '+Math.ceil(wonAt)+'s · '+hints+(hints===1?' hint':' hints'):(6-remaining)+' of 6 found'}</p><p style="font-size:13px;line-height:1.3">${choicesC[win?(perfect===6?lastFix:errors.indexOf(Math.max(...errors))):found.indexOf(null)][0][1]}</p><button class="go" id="cityDone">${win?(stamps.length===4?'See postcard':'Passport →'):'Try again'}</button><button class="alt" id="cityModes">Modes</button><button class="alt" id="cityMore">${win?'Replay':'Arcade'}</button>`;
  town.append(card);
  el('cityDone').onclick=win?(stamps.length===4?postcard:home):cityPlay;
- el('cityMore').onclick=win?cityPlay:home;
+ el('cityMore').onclick=win?cityPlay:home;el('cityModes').onclick=cityIntro;
 
  }
  function tickCity(){
@@ -1142,6 +1180,7 @@ function cityPlay(){beginArc(3);
  }
  pause.onclick=togglePause;el('returnArc').onclick=()=>{clean();home()};
  document.addEventListener('visibilitychange',hideCity);
+ if(residentShift){hintsRow.hidden=true;el('timeC').textContent='55s';phrase.textContent='Find the visitor · Tap the clue for help';voice.onclick=()=>{if(!voice.hidden&&remaining)el('clue'+request()).onclick()};say()}
  draw();timer=setInterval(tickCity,35);el('returnArc').scrollIntoView({block:'start'})
 }
 const collection=[
