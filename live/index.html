@@ -32,7 +32,7 @@ footer{padding:.7em .8em;border-block:1px dashed #997552;background:#fff8e6da;fo
 #cat{width:5.8%;position:absolute;top:17%;left:41%;filter:drop-shadow(0 2px 2px #482c2299)}#cat svg{display:block;width:100%}
 #sceneLines{height:5px;background:#d7c4a4}#sceneLines i{display:block;width:0;height:100%;background:#426f53}
 #help{width:min(94%,520px);padding:22px;color:#422719;background:#fff8e9;border:1px solid #957958;border-radius:8px;font:16px/1.5 system-ui}#help::backdrop{background:#24170fa3}#help button{margin:4px}#help p{margin:.6em 0}#help small{margin-top:1em}
-#stage:fullscreen{width:100%;height:100%;background:var(--texture);display:grid;align-content:center;overflow:auto}#stage:fullscreen nav{opacity:0;transition:opacity .2s}#stage:fullscreen nav:hover,#stage:fullscreen nav:focus-within,#stage:fullscreen nav.show{opacity:1}
+#stage:fullscreen{width:100%;height:100%;background:var(--texture);display:grid;align-content:center;overflow:auto}#stage:is(:fullscreen,.project) nav{opacity:0;transition:opacity .2s}#stage:is(:fullscreen,.project) nav:hover,#stage:is(:fullscreen,.project) nav:focus-within,#stage:is(:fullscreen,.project) nav.show{opacity:1}#stage.project{display:grid;align-content:center;min-height:100svh}
 @media (max-aspect-ratio:13/10){body{font-size:1.55vw}main{width:96vw}header{flex-wrap:wrap}aside a{width:85%}article{padding:.46em .52em}#pitch{font-size:1.15em}}
 @media(max-width:700px) and (orientation:portrait){body{font-size:14px}main{width:94vw;padding:12px 0}header{flex-wrap:wrap;gap:10px}h1{font-size:8vw}header small{font-size:9px}#clockBox{font-size:11px}nav{order:3;width:100%;justify-content:center}section{display:flex;flex-direction:column;gap:10px}#view{padding:4px}#layer{inset:4px}#burst{font-size:15px}#phase{font-size:10px}.row{grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}aside{display:grid;grid-template-columns:1fr 120px;padding:8px}aside a{grid-row:1/4;grid-column:2;width:100%}aside h2{font-size:21px}aside p{font-size:13px}#band{font-size:12px}article{gap:5px;font-size:12px}footer{flex-direction:column;gap:10px}#pitch{max-width:100%;text-align:center}#totals{width:100%;justify-content:space-evenly}#bottom{font-size:10px;gap:12px}}
 @media(min-aspect-ratio:2/1){body{font-size:2.04vh}main{width:155vh}}
@@ -48,8 +48,8 @@ footer{padding:.7em .8em;border-block:1px dashed #997552;background:#fff8e6da;fo
 <div class="row"><article class="paper" id="card0"><strong id="n0">—</strong><div><b>Puzzle</b><span>Restore a shop</span></div></article><article class="paper" id="card1"><strong id="n1">—</strong><div><b>Traffic</b><span>Bring in a bus</span></div></article><article class="paper" id="card2"><strong id="n2">—</strong><div><b>Save George Town</b><span>Plant flowers</span></div></article><article class="paper" id="card3"><strong id="n3">—</strong><div><b>Bingo</b><span>Light a lantern</span></div></article></div>
 <footer><div id="pitch">Every win changes this street.</div><div id="totals"><div><b id="players">—</b><span>Active passports</span></div><div><b id="total">—</b><span>Games won</span></div><div><b id="unlocks">—</b><span>Postcards unlocked</span></div></div></footer>
 <div id="bottom"><span id="connection" role="status">Checking connection…</span><span>16 Dec 2026 · 3–4 PM MYT · USM</span></div>
-<dialog id="help"><h2>Exhibition controls</h2><p>Show starts automatically at 3 PM Malaysia time. Keep this tab visible. The final two minutes feature a light show.</p><p>Rehearsal uses sample numbers for 30 seconds. Scanning the QR opens the real Arcade. Rehearsal ends automatically at 3 PM.</p><p id="summary"></p><small>Event records only</small><p>Active passports count distinct game starters or winners, not unique people. Counts use the time recorded on each phone. Recheck after delayed uploads.</p>
-<button id="poster" disabled>Save poster · PNG</button><button id="csv" disabled>Save totals · CSV</button><p id="report" role="status"></p><a download="Heritage-Booth.html" href="./index.html">Offline copy</a> · <button id="close" class="primary">Back to display</button></dialog>
+<dialog id="help"><h2>Exhibition controls</h2><p>Show starts automatically at 3 PM Malaysia time. Keep this tab visible. If your browser blocks full screen, display mode hides controls. Move the pointer to show them. The final two minutes feature a light show.</p><p>Rehearsal uses sample numbers for 30 seconds. Scanning the QR opens the real Arcade. Rehearsal ends automatically at 3 PM.</p><p id="summary"></p><small>Event records only</small><p>Active passports count distinct game starters or winners, not unique people. Counts use the time recorded on each phone. Recheck after delayed uploads.</p>
+<button id="poster" disabled>Save poster · PNG</button><button id="csv" disabled>Save totals · CSV</button><p id="report" role="status"></p><a download="Heritage-Booth.html" href="./index.html?v=show2">Offline copy</a> · <button id="close" class="primary">Back to display</button></dialog>
 </main></div><script>
 const CLOUD_URL='https://ffgpjvybkgmukxwabiow.supabase.co',CLOUD_KEY='sb_publishable_Dc-fm1OkEQkdxIIrPSDlfQ_PO2Qit3Q';
 const $=id=>document.getElementById(id);
@@ -210,8 +210,18 @@ async function stay(){
 try{if(navigator.wakeLock&&!document.hidden&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>{lock=null}}}catch{}
 }
 function expose(){const nav=document.querySelector('nav');nav.classList.add('show');clearTimeout(navHide);navHide=setTimeout(()=>nav.classList.remove('show'),3000)}
-$('full').hidden=!document.fullscreenEnabled
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen();stay()}catch{write('full','Try F11')}}
+function projector(on){
+ $('stage').classList.toggle('project',on);$('full').blur()
+ write('full',on?'Exit display':document.fullscreenEnabled?'Full screen':'Display mode')
+ if(on){pop('Display mode · Move the pointer for controls');stay()}
+ expose()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('help').open&&$('stage').classList.contains('project'))projector(false)})
+if(!document.fullscreenEnabled)write('full','Display mode')
+$('full').onclick=async()=>{
+ if($('stage').classList.contains('project'))return projector(false)
+ try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.fullscreenEnabled)await $('stage').requestFullscreen();else projector(true);stay()}catch{projector(true)}
+}
 document.onfullscreenchange=()=>{write('full',document.fullscreenElement?'Exit full screen':'Full screen');$('full').blur();expose()}
 document.addEventListener('pointermove',expose)
 document.addEventListener('pointerdown',expose)
