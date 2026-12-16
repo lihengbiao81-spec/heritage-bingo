@@ -122,7 +122,7 @@ body:after{inset:auto 0 0 auto;width:clamp(110px,20vw,300px);height:clamp(65px,1
 <div class="overlay" id="victory" hidden><section class="modal win" role="dialog" aria-modal="true" aria-labelledby="winTitle"><div class="stamp">HERITAGE<br> EXPLORER</div><div class="eyebrow">Travel beyond the post</div><h2 id="winTitle">BINGO!</h2><p>Three heritage stamps in a line.<br>You've taken a step toward more responsible travel.</p><p id="winStats"></p><button class="primary" id="nextPlayer">Start next game →</button><button class="outline" data-close="victory">View completed board</button></section></div>
 <div class="overlay" id="library" hidden><section class="modal library-modal" role="dialog" aria-modal="true" aria-labelledby="libraryTitle"><div class="modal-head"><div><div class="eyebrow">Facilitator's archive</div><h2 id="libraryTitle">Question bank</h2></div><button class="close" data-close="library" aria-label="Close question bank">×</button></div><div class="library-controls"><select id="filterCat" aria-label="Filter topic"><option value="All">All nine topics</option></select><select id="filterLevel" aria-label="Filter difficulty"><option value="All">All levels</option><option>Easy</option><option>Medium</option><option>Challenge</option></select><input type="search" id="search" placeholder="Search questions" aria-label="Search questions"></div><div class="library-count" id="libraryCount"></div><div class="library-items" id="libraryItems"></div></section></div>
 <div class="overlay" id="help" hidden><section class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-head"><div><div class="eyebrow">Visitor's guide</div><h2 id="helpTitle">How to play</h2></div><button class="close" data-close="help" aria-label="Close instructions">×</button></div><h3>Pick any three in a line</h3><p>Tap any first card to reveal a random question. After each selection, only cards that can form one straight line with ALL your chosen cards remain available. Your second card determines the line; the third completes it. A chosen card stays selected even if you close its question. Answer all three correctly to win. You may choose a horizontal, vertical or diagonal line, in any order.</p><h3>Learn as you go</h3><p>Incorrect answers can be retried. Need help? Use a hint to rule out one incorrect choice. There is no time penalty.</p><h3>For exhibition facilitators</h3><p>Choose a difficulty or leave it on Mixed. New game resets the board, but questions rotate without repeating until their eligible pool is exhausted. The question bank contains every original question and answer.</p><button class="primary" data-close="help">Let's play</button></section></div>
-<div class="overlay" id="stats" hidden><section class="modal stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="modal-head"><div><div class="eyebrow">Facilitator's archive · Anonymous results</div><h2 id="statsTitle">Statistics</h2></div><button class="close" data-close="stats" aria-label="Close statistics">×</button></div><div id="statsWarning" class="stats-warning" hidden>Some results are pending sync or local storage is unavailable.</div><details class="stats-section"><summary>Administrator · all devices</summary><div class="library-controls"><input id="cloudEmail" type="email" autocomplete="username" placeholder="Administrator email" aria-label="Administrator email"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Administrator password"></div><div class="stats-tools"><button class="primary" id="cloudLogin">Sign in to cloud statistics</button><button class="outline" id="cloudLogout" hidden>Sign out</button><button class="primary" id="adminExhibit" hidden>Exhibition screen ↗</button><button class="primary" id="editorBtn" hidden>Question Editor ↗</button></div><div id="adminExport" hidden><div class="stats-tools"><select id="reportChoice" aria-label="Report to export" style="max-width:100%;padding:10px;border-radius:8px;background:#fff9ea"><option value="all">All summaries</option><option value="overview">Overall Dashboard</option><option value="feedback">Exit Feedback · Summary</option><option value="responses">Exit Feedback · Anonymous responses</option><option value="miss">Bingo · Top 10 most missed</option><option value="hint">Bingo · Top 10 hint use</option></select><button type="button" id="downloadReport" class="primary">Export CSV ↓</button></div><small role="status" id="reportNote"></small></div><p class="stats-notice" id="cloudAdminNotice" role="status">Local device statistics</p></details><style>
+<div class="overlay" id="stats" hidden><section class="modal stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="modal-head"><div><div class="eyebrow">Facilitator's archive · Anonymous results</div><h2 id="statsTitle">Statistics</h2></div><button class="close" data-close="stats" aria-label="Close statistics">×</button></div><div id="statsWarning" class="stats-warning" hidden>Some results are pending sync or local storage is unavailable.</div><details class="stats-section"><summary>Administrator · all devices</summary><div class="library-controls"><input id="cloudEmail" type="email" autocomplete="username" placeholder="Administrator email" aria-label="Administrator email"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Administrator password"></div><div class="stats-tools"><button class="primary" id="cloudLogin">Sign in to cloud statistics</button><button class="outline" id="cloudLogout" hidden>Sign out</button><button class="primary" id="editorBtn" hidden>Question Editor ↗</button></div><div id="adminExport" hidden><div class="stats-tools"><select id="reportChoice" aria-label="Report to export" style="max-width:100%;padding:10px;border-radius:8px;background:#fff9ea"><option value="all">All summaries</option><option value="overview">Overall Dashboard</option><option value="feedback">Exit Feedback · Summary</option><option value="responses">Exit Feedback · Anonymous responses</option><option value="miss">Bingo · Top 10 most missed</option><option value="hint">Bingo · Top 10 hint use</option></select><button type="button" id="downloadReport" class="primary">Export CSV ↓</button></div><small role="status" id="reportNote"></small></div><p class="stats-notice" id="cloudAdminNotice" role="status">Local device statistics</p></details><style>
 #stats .stats-modal{max-width:960px;background:#fff8ec!important;opacity:1}#stats .stats-modal:before{display:none}
 #stats .stats-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,43%),1fr));gap:8px}
 #stats .stats-kpi{min-width:0;padding:10px;overflow-wrap:anywhere}
@@ -176,7 +176,7 @@ const now=()=>new Date().toISOString();
 const CLOUD_URL='https://ffgpjvybkgmukxwabiow.supabase.co',CLOUD_KEY='sb_publishable_Dc-fm1OkEQkdxIIrPSDlfQ_PO2Qit3Q';
 
 // Only this tab carries the administrator session. All permissions come from the server.
-const boothAuth=(()=>{
+const arcAdminAuth=(()=>{
  const key='heritage.admin.tab.v1'
  let memory,unstored=false,refreshing=null,epoch=0
  const denied=()=>Object.assign(new Error('Sign in with an Arcade administrator account.'),{denied:true})
@@ -282,28 +282,28 @@ function safeCloudRound(r){
 async function loadCloud(){
  if(!adminToken||cloudBusy||resetBusy)return;cloudBusy=true;const generation=adminGeneration;$('cloudAdminNotice').textContent='Loading cloud data…';
  try{
- const current=await boothAuth.access();if(generation!==adminGeneration)return;adminToken=current;
+ const current=await arcAdminAuth.access();if(generation!==adminGeneration)return;adminToken=current;
  const headers={apikey:CLOUD_KEY,Authorization:'Bearer '+adminToken};
- const check=await fetch(CLOUD_URL+'/rest/v1/bingo_admins?select=user_id&limit=1',{headers});if([401,403].includes(check.status)||(check.ok&&!(await check.json()).length))throw Object.assign(Error('Sign in with an Arcade administrator account.'),{denied:true});if(!check.ok)throw Error('Cannot verify access.');if(generation!==adminGeneration)return;setExhibitAuth(true);$('cloudLogout').hidden=false;
+ const check=await fetch(CLOUD_URL+'/rest/v1/bingo_admins?select=user_id&limit=1',{headers});if([401,403].includes(check.status)||(check.ok&&!(await check.json()).length))throw Object.assign(Error('Sign in with an Arcade administrator account.'),{denied:true});if(!check.ok)throw Error('Cannot verify access.');if(generation!==adminGeneration)return;$('cloudLogout').hidden=false;
  await fetchResetCutoff();await syncQuestions();const all=[];for(let offset=0;;offset+=500){const res=await fetch(CLOUD_URL+'/rest/v1/bingo_latest?select=payload&order=game_id.asc&limit=500&offset='+offset,{headers});if(!res.ok)throw Error('Cloud read HTTP '+res.status);const rows=await res.json();all.push(...rows.map(x=>safeCloudRound(x.payload)).filter(Boolean));if(rows.length<500)break;}
  const remote=await readArc(headers);if(generation!==adminGeneration)return;eventsRemote=remote;
  const merged=new Map(all.map(r=>[r.id,r]));for(const r of history){const existing=merged.get(r.id);if(!existing||Date.parse(r.updated)>=Date.parse(existing.updated))merged.set(r.id,r);}
  cloudView=[...merged.values()].filter(r=>!beforeReset(r)).sort((a,b)=>Date.parse(a.started)-Date.parse(b.started));paintStats();$('cloudAdminNotice').textContent='All devices · '+cloudView.length+' Bingo rounds (including this device’s pending records).';$('adminResetPanel').hidden=false;$('clearStats').disabled=false;$('cloudLogout').hidden=false;setEditorAuth(true);
- }catch(e){if(generation!==adminGeneration)return;if(e.denied||boothAuth.expired()){boothAuth.clear();endAdminView();$('cloudAdminNotice').textContent=e.message;return}setEditorAuth(false);$('adminResetPanel').hidden=true;if(cloudView!==null){$('cloudAdminNotice').textContent='Cloud refresh failed: '+e.message+' · showing last loaded results.';}else{if(!exhibitAuthorized)adminToken=null;$('clearStats').disabled=false;$('cloudLogout').hidden=!boothAuth.present();$('cloudAdminNotice').textContent=e.message+' Showing local results only.';}}finally{cloudBusy=false;}
+ }catch(e){if(generation!==adminGeneration)return;if(e.denied||arcAdminAuth.expired()){arcAdminAuth.clear();endAdminView();$('cloudAdminNotice').textContent=e.message;return}setEditorAuth(false);$('adminResetPanel').hidden=true;if(cloudView!==null){$('cloudAdminNotice').textContent='Cloud refresh failed: '+e.message+' · showing last loaded results.';}else{if(!arcAdminAuth.present())adminToken=null;$('clearStats').disabled=false;$('cloudLogout').hidden=!arcAdminAuth.present();$('cloudAdminNotice').textContent=e.message+' Showing local results only.';}}finally{cloudBusy=false;}
 }
 async function cloudLogin(){
  if(resetBusy||cloudBusy)return;const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password){$('cloudAdminNotice').textContent='Enter administrator email and password.';return;}
  $('cloudLogin').disabled=true;$('cloudPassword').value='';endAdminView();
- try{const token=await boothAuth.login(email,password);adminGeneration++;adminToken=token;setExhibitAuth(true);$('cloudLogout').hidden=false;await flushCloud();await loadCloud();}
+ try{const token=await arcAdminAuth.login(email,password);adminGeneration++;adminToken=token;$('cloudLogout').hidden=false;await flushCloud();await loadCloud();}
  catch(e){$('cloudAdminNotice').textContent=e.message;}finally{$('cloudLogin').disabled=false;}
 }
 function endAdminView(){
- adminGeneration++;adminToken=null;cloudView=null;eventsRemote=[];setExhibitAuth(false);setEditorAuth(false);$('adminResetPanel').hidden=true;$('cloudLogout').hidden=true;$('clearStats').disabled=false;$('cloudAdminNotice').textContent='Local device statistics';paintStats();
+ adminGeneration++;adminToken=null;cloudView=null;eventsRemote=[];setEditorAuth(false);$('adminResetPanel').hidden=true;$('cloudLogout').hidden=true;$('clearStats').disabled=false;$('cloudAdminNotice').textContent='Local device statistics';paintStats();
 }
 async function restoreAdmin(){
- if(!boothAuth.present()){if(adminToken)endAdminView();return}
+ if(!arcAdminAuth.present()){if(adminToken)endAdminView();return}
  const generation=adminGeneration
- try{const token=await boothAuth.access();if(generation!==adminGeneration)return;adminToken=token;await loadCloud()}
+ try{const token=await arcAdminAuth.access();if(generation!==adminGeneration)return;adminToken=token;await loadCloud()}
  catch(e){if(generation===adminGeneration){endAdminView();$('cloudAdminNotice').textContent=e.message}}
 }
 async function clearAllData(){
@@ -352,9 +352,7 @@ async function syncQuestions(){
  }catch(e){return false;}finally{questionSync=null;}})();return questionSync;
 }
 function initQuestionCache(){try{const rows=JSON.parse(localStorage.getItem(EDIT_CACHE)||'[]');applyQuestionRows(rows);}catch(_){} }
-let exhibitAuthorized=false;
-function setExhibitAuth(value){exhibitAuthorized=!!value;$('adminExhibit').hidden=!value;if($('homeExhibit'))$('homeExhibit').hidden=!value;}
-function setEditorAuth(value){editorAuthorized=!!value;if(value)setExhibitAuth(true);$('adminExport').hidden=!editorAuthorized;if(!value)$('reportNote').textContent='';$('editorBtn').hidden=!editorAuthorized;if(!value&&!$('questionEditor').hidden){editReady=false;$('editSave').disabled=true;$('editNotice').textContent='Administrator session ended. Return to Statistics and sign in.';}}
+function setEditorAuth(value){editorAuthorized=!!value;$('adminExport').hidden=!editorAuthorized;if(!value)$('reportNote').textContent='';$('editorBtn').hidden=!editorAuthorized;if(!value&&!$('questionEditor').hidden){editReady=false;$('editSave').disabled=true;$('editNotice').textContent='Administrator session ended. Return to Statistics and sign in.';}}
 function baseId(q){return q.baseId||q.id;}
 function currentQuestion(id){const b=originalById.get(id);return b?BANK[b.i].questions.find(q=>baseId(q)===id):null;}
 function fillEditor(q){if(!q)return;editSelection=baseId(q);editLoadedId=q.id;$('editMeta').textContent=q.sourceId+' · '+q.level+(q.revisionTime?' · Published '+new Date(q.revisionTime).toLocaleString():' · Original bank');$('editText').value=q.q;['editA','editB','editC'].forEach((id,i)=>$(id).value=q.options[i]);$('editAnswer').value=String(q.answer);$('editExplanation').value=q.explanation||'';$('editDifficulty').value=q.level;$('editImage').value=q.imageUrl||'';$('editImageLabel').value=q.imageLabel||'';$('editImageSource').value=q.imageSource||'';$('editSource').value=q.source||'';previewEditorImage();editDirty=false;}
@@ -370,15 +368,14 @@ function previewEditorImage(){clearTimeout(previewTimer);const holder=$('editPre
 function initEditor(){initQuestionCache();const cat=$('editCategory');cat.add(new Option('All topics','all'));BANK.forEach((c,i)=>cat.add(new Option(c.name,String(i))));$('editorBtn').onclick=openEditor;$('editorClose').onclick=closeEditor;$('editCategory').onchange=()=>{if(discardEditor())editorList();else{const b=originalById.get(editSelection);cat.value=b?String(b.i):'all';}};$('editSearch').oninput=()=>{if(!editDirty&&!editSaving)editorList();};$('editSearch').onchange=()=>{if(editDirty&&!editSaving){if(discardEditor())editorList();else $('editSearch').value='';}};$('editQuestion').onchange=()=>{if(discardEditor())fillEditor(currentQuestion($('editQuestion').value));else $('editQuestion').value=editSelection;};$('editForm').addEventListener('input',()=>{editDirty=true;});$('editForm').onsubmit=publishQuestion;$('editRestore').onclick=restoreOriginal;$('editPreviewBtn').onclick=previewEditorImage;$('editImage').addEventListener('input',()=>{clearTimeout(previewTimer);previewTimer=setTimeout(previewEditorImage,350);});syncQuestions();setInterval(syncQuestions,15000);window.addEventListener('online',syncQuestions);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncQuestions();});}
 
 function initCloud(){
- $('cloudLogin').onclick=cloudLogin;$('cloudLogout').onclick=()=>{if(resetBusy)return;boothAuth.signOut();endAdminView()};
- $('adminExhibit').onclick=()=>{if(exhibitAuthorized&&adminToken&&boothAuth.present())location.assign('./live/?v=admin16')};
- window.addEventListener('pagehide',()=>{if(adminToken){setExhibitAuth(false);setEditorAuth(false)}});
+ $('cloudLogin').onclick=cloudLogin;$('cloudLogout').onclick=()=>{if(resetBusy)return;arcAdminAuth.signOut();endAdminView()};
+ window.addEventListener('pagehide',()=>{if(adminToken){setEditorAuth(false)}});
  window.addEventListener('pageshow',e=>{if(e.persisted)restoreAdmin()});
- if(boothAuth.present())restoreAdmin();
+ if(arcAdminAuth.present())restoreAdmin();
   $('statsBtn').addEventListener('click',()=>{flushCloud();if(adminToken)loadCloud();});
  window.addEventListener('online',flushCloud);window.addEventListener('offline',()=>syncLabel('Cloud: offline · saved locally'));
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushCloud();else if(adminToken)loadCloud();});
- setInterval(()=>{flushCloud();if(adminToken&&(!$('stats').hidden||boothAuth.expired()))loadCloud();},15000);queueCloud();flushCloud();
+ setInterval(()=>{flushCloud();if(adminToken&&(!$('stats').hidden||arcAdminAuth.expired()))loadCloud();},15000);queueCloud();flushCloud();
 }
 
 function persistStats(){try{localStorage.setItem(statsKey,JSON.stringify(history));statsStorageOK=true}catch(e){statsStorageOK=false}if($('statsWarning'))$('statsWarning').hidden=statsStorageOK;if($('saveStatus'))$('saveStatus').textContent=statsStorageOK?'':' · DATA NOT SAVED';queueCloud();}
@@ -416,22 +413,6 @@ function finishArc(game,duration){
  const seconds=Math.min(86400,Math.max(0,Math.round(duration??((performance.now()-gameClock[game])/1000))));
  gameClock[game]=null;recordArc('win',{game,seconds})
 }
-async function boothNotice(rows){
- const t=Date.now()
- if(document.hidden)return
- const win=rows.find(e=>e.kind==='win'&&e.passport===visitor&&Math.abs(t-Date.parse(e.started))<12000)
- if(!win)return
- const resp=await fetch(CLOUD_URL+'/rest/v1/rpc/arcade_projected_win',{method:'POST',headers:{apikey:CLOUD_KEY,'Content-Type':'application/json'},body:JSON.stringify({event_id:win.id}),cache:'no-store'})
- if(!resp.ok||await resp.json()!==true||document.hidden||win.passport!==visitor||Date.now()-t>9000)return
- document.getElementById('arcBoothNotice')?.remove()
- const toast=document.createElement('div')
- toast.id='arcBoothNotice';toast.setAttribute('role','status')
- toast.style.cssText='position:fixed;z-index:2147483500;inset:max(9px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);width:max-content;max-width:94vw;margin:0;padding:10px 15px;border:1px solid #f2cb80;border-radius:10px;background:#224c39;color:#fff5d5;font:bold 14px/1.4 system-ui;text-align:center;box-shadow:0 5px 15px #30241442;pointer-events:none'
- toast.textContent='Look up! '+['Your win lights a lantern.','Your win restores a shop.','Your win supports shared rides.','Your win plants flowers.'][win.game]
- document.body.append(toast)
- setTimeout(()=>toast.remove(),4300)
- if(typeof toast.showPopover==='function'){toast.setAttribute('popover','manual');try{toast.showPopover()}catch{toast.removeAttribute('popover')}}
-}
 async function sendEvents(){
  if(writing||!navigator.onLine)return;
  writing=true;
@@ -439,7 +420,7 @@ async function sendEvents(){
  for(;;){
  const rows=eventsLocal.filter(e=>!e.sent&&!beforeReset(e)).slice(0,50);if(!rows.length)break;
  const res=await fetch(CLOUD_URL+'/rest/v1/rpc/arcade_record',{method:'POST',headers:{apikey:CLOUD_KEY,'Content-Type':'application/json'},body:JSON.stringify({batch:rows}),keepalive:true});
- if(!res.ok)throw Error();rows.forEach(e=>e.sent=true);storeEvents();syncFault=false;boothNotice(rows).catch(()=>{})
+ if(!res.ok)throw Error();rows.forEach(e=>e.sent=true);storeEvents();syncFault=false
  }
  }catch{syncFault=true}finally{writing=false}
 }
@@ -600,13 +581,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #arc .got{border:4px double #35634d;color:#35634d;transform:rotate(-11deg);background:#dfe9d6}
 #arc .go,#arcBack,#arc .alt{display:inline-block;border:1px solid #46634e;border-radius:25px;padding:11px 16px;margin:4px;background:#365c46;color:white;font:bold 15px system-ui}
 #arc .alt,#arcBack{background:#fff9e9;color:#365c46}
-#arc .arcTools{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;vertical-align:middle}
 #arc #clearPass{vertical-align:middle}
-#arc .exhibitionLink[hidden],#adminExhibit[hidden]{display:none!important}
-#arc .exhibitionLink{display:inline-flex;align-items:center;gap:7px;text-decoration:none;touch-action:manipulation}
-#arc .exhibitionLink svg{width:18px;height:18px}
-#arc .exhibitionLink:hover,#arc .exhibitionLink:focus-visible{background:#e6eedb}
-@media(max-width:490px){#arc .arcTools .alt{font-size:13px;padding:10px 11px;min-height:42px;margin:4px 3px}}
 #arc button:disabled{opacity:.52;cursor:default}
 #arc .play{max-width:510px;margin:auto}
 #arc .strip{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-weight:bold}
@@ -640,12 +615,12 @@ const kopiKey='gt.kopi.1';
 function kopiCount(){try{return Number(localStorage.getItem(kopiKey))||0}catch{return 0}}
 function kopiLink(){
  const found=kopiCount()
- return '<a class="kopiLink" href="./city/?v=admin16#kopi" aria-label="Follow Kopi to Our George Town"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80" aria-hidden="true"><g stroke="#4b2d23" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke-width="11"/><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke="#e68a38" stroke-width="6"/><path d="M21 70Q16 50 32 34H50Q71 52 62 71Z" fill="#e78b39"/><path d="M25 68Q23 43 37 45Q52 44 52 69" fill="#fff4d6" stroke="none"/><path d="M18 70q2-8 11-4l3 6H19Zm22 2q-1-11 10-6l3 6Z" fill="#fff4d6"/><path d="M13 28L15 6l16 10q8-3 14 0L60 6l2 22q6 24-25 24T13 28Z" fill="#f3a14b"/><path d="M27 35q10-14 20 0l7 9q-18 10-33-1Z" fill="#fff4d6" stroke="none"/><path d="M31 17l2 5m6-6v6m7-4-2 5" stroke="#ad502c"/><path d="M25 29v4m24-4v4M35 37h4l-2 2zm2 2q-3 6-7 2m7-2q2 6 7 2M20 37L5 34m14 8L6 44m50-7 15-3m-15 8 13 2" fill="none" stroke-width="2.4"/><path d="M24 51q13 7 28-1l1 5q-13 7-29 1Z" fill="#306e5b" stroke-width="2"/><circle cx="37" cy="57" r="4" fill="#fbd26a" stroke-width="2"/></g></svg><span>'+(found>=3?'Kopi’s souvenir ticket ↗':found?'Follow Kopi · '+found+'/3 →':'Where’s Kopi? →')+'</span></a>'
+ return '<a class="kopiLink" href="./city/?v=shared16#kopi" aria-label="Follow Kopi to Our George Town"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80" aria-hidden="true"><g stroke="#4b2d23" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke-width="11"/><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke="#e68a38" stroke-width="6"/><path d="M21 70Q16 50 32 34H50Q71 52 62 71Z" fill="#e78b39"/><path d="M25 68Q23 43 37 45Q52 44 52 69" fill="#fff4d6" stroke="none"/><path d="M18 70q2-8 11-4l3 6H19Zm22 2q-1-11 10-6l3 6Z" fill="#fff4d6"/><path d="M13 28L15 6l16 10q8-3 14 0L60 6l2 22q6 24-25 24T13 28Z" fill="#f3a14b"/><path d="M27 35q10-14 20 0l7 9q-18 10-33-1Z" fill="#fff4d6" stroke="none"/><path d="M31 17l2 5m6-6v6m7-4-2 5" stroke="#ad502c"/><path d="M25 29v4m24-4v4M35 37h4l-2 2zm2 2q-3 6-7 2m7-2q2 6 7 2M20 37L5 34m14 8L6 44m50-7 15-3m-15 8 13 2" fill="none" stroke-width="2.4"/><path d="M24 51q13 7 28-1l1 5q-13 7-29 1Z" fill="#306e5b" stroke-width="2"/><circle cx="37" cy="57" r="4" fill="#fbd26a" stroke-width="2"/></g></svg><span>'+(found>=3?'Kopi’s souvenir ticket ↗':found?'Follow Kopi · '+found+'/3 →':'Where’s Kopi? →')+'</span></a>'
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&a.querySelector('.book'))home()});
 function home(){
 clearInterval(timer);mode(false);document.title='Heritage Arcade | Travel Beyond the Post';
-a.innerHTML=`<div class="arcHead"><div><div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1></div><a class="arcBus arcCity" href="./city/?v=admin16" aria-label="Our George Town · Shared city"><svg viewBox="0 0 90 76" fill="none" stroke="#583828" stroke-width="2.5" stroke-linejoin="round"><path d="M3 68h84M8 66V33h73v33" fill="#f7bb63"/><path d="M4 34l7-11h67l8 11z" fill="#d65e39"/><path d="M31 66V19L45 9l14 10v47" fill="#78ab97"/><path d="M27 21L45 6l18 15" stroke-width="5"/><path d="M14 41h10v12H14zm52 0h10v12H66z" fill="#ffeab0"/><circle cx="45" cy="30" r="8" fill="#ffdc89"><animate attributeName="fill" values="#ffdc89;#ffffed;#ffdc89" dur="2.5s" repeatCount="indefinite"/></circle><path d="M45 25v5l4 2M38 66V51a7 7 0 0 1 14 0v15" fill="#654237"/></svg><span>Our George Town</span></a><a class="arcBus" href="./trails/" aria-label="Travel Beyond the Post | George Town by Bus">
+a.innerHTML=`<div class="arcHead"><div><div class="caps">Zone 2 · George Town, Penang</div><h1>Heritage Arcade</h1></div><a class="arcBus arcCity" href="./city/?v=shared16" aria-label="Our George Town · Shared city"><svg viewBox="0 0 90 76" fill="none" stroke="#583828" stroke-width="2.5" stroke-linejoin="round"><path d="M3 68h84M8 66V33h73v33" fill="#f7bb63"/><path d="M4 34l7-11h67l8 11z" fill="#d65e39"/><path d="M31 66V19L45 9l14 10v47" fill="#78ab97"/><path d="M27 21L45 6l18 15" stroke-width="5"/><path d="M14 41h10v12H14zm52 0h10v12H66z" fill="#ffeab0"/><circle cx="45" cy="30" r="8" fill="#ffdc89"><animate attributeName="fill" values="#ffdc89;#ffffed;#ffdc89" dur="2.5s" repeatCount="indefinite"/></circle><path d="M45 25v5l4 2M38 66V51a7 7 0 0 1 14 0v15" fill="#654237"/></svg><span>Our George Town</span></a><a class="arcBus" href="./trails/" aria-label="Travel Beyond the Post | George Town by Bus">
 <svg viewBox="0 0 112 65" aria-hidden="true" stroke="#402f25" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 <path d="M6 55H107" stroke="#97704b"/><path class="road" d="M16 60H98" stroke="#ad835a" stroke-dasharray="10 8"/>
 <g class="ride"><path d="M5 31h8M1 38h11M9 45h4" stroke="#a85234"/>
@@ -656,7 +631,7 @@ a.innerHTML=`<div class="arcHead"><div><div class="caps">Zone 2 · George Town, 
 <path d="M26 28l3-3m14 3 3-3m14 3 3-3m29 5 5-5" stroke="#fff6df"/>
 <rect x="71" y="6" width="26" height="13" rx="3" fill="#422d20"/><text x="84" y="16" fill="#ffdd84" stroke="none" font-family="monospace" font-weight="bold" font-size="11" text-anchor="middle">303</text>
 <path d="M102 23h5v6" fill="none"/><circle cx="99" cy="41" r="3" fill="#ffcc58"/><path d="M21 40h36" stroke="#f7d887"/></g>
-<g fill="#392f2a"><circle cx="34" cy="49" r="6"/><circle cx="89" cy="49" r="6"/></g><g fill="#efcd92" stroke="none"><circle cx="34" cy="49" r="3"/><circle cx="89" cy="49" r="3"/></g></g></svg><span>George Town by Bus ↗</span></a></div><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${i===2?trafficCover():i===3?cityCover:street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span style="--stampDelay:${i*110+120}ms" class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small>${kopiLink()}</div>${(stamps.length||kopiCount())?'<button class="alt" id="clearPass">New visitor</button>':''}<span class="arcTools"><button class="alt" id="arcOverview">Statistics</button><a class="alt exhibitionLink" id="homeExhibit" hidden href="./live/?v=admin16"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Exhibition screen</a></span>`;
+<g fill="#392f2a"><circle cx="34" cy="49" r="6"/><circle cx="89" cy="49" r="6"/></g><g fill="#efcd92" stroke="none"><circle cx="34" cy="49" r="3"/><circle cx="89" cy="49" r="3"/></g></g></svg><span>George Town by Bus ↗</span></a></div><p>Play in any order. Collect four stamps to draw one of ten George Town postcards.</p><div class="deck">${titles.map((t,i)=>`<button class="trip">${i===2?trafficCover():i===3?cityCover:street(i)}<b>${t}</b><small>${desc[i]}</small><span>0${i+1} · ${stamps.includes(i)?'Replay ✓':'Play →'}</span></button>`).join('')}</div><div class="book"><div class="caps">Travel passport · ${stamps.length} / 4</div>${medals.map((m,i)=>`<span style="--stampDelay:${i*110+120}ms" class="seal ${stamps.includes(i)?'got':''}">${m}</span>`).join('')}<br>${stamps.length===4?'<button class="go" id="post">View & share postcard ↗</button>':''}<small>${stored?'Progress stays on this device.':'Progress lasts for this visit.'}</small>${kopiLink()}</div>${(stamps.length||kopiCount())?'<button class="alt" id="clearPass">New visitor</button>':''}<button class="alt" id="arcOverview">Statistics</button>`;
 a.querySelectorAll('.trip').forEach((b,i)=>{
  b.onclick=()=>i?intro(i):mode(true);
  const replay=()=>{
@@ -675,7 +650,7 @@ a.querySelectorAll('.trip').forEach((b,i)=>{
   book.querySelectorAll('.got').forEach(mark=>mark.style.animationPlayState='paused');
   observer.observe(book)
  }
-el('homeExhibit').hidden=!(exhibitAuthorized&&adminToken&&boothAuth.present());el('arcOverview').onclick=()=>el('statsBtn').click();if(el('post')){drawOnce();el('post').onclick=postcard}
+el('arcOverview').onclick=()=>el('statsBtn').click();if(el('post')){drawOnce();el('post').onclick=postcard}
 if(el('clearPass'))el('clearPass').onclick=()=>{if(confirm('Reset stamps and Kopi’s trail for the next visitor? Saved images stay on your device.')){stamps=[];chosen=null;tightShift=false;residentShift=false;newPassport();recordArc('visit');try{localStorage.removeItem(kopiKey);localStorage.removeItem(drawKey);localStorage.removeItem(key)}catch{}hide('victory');reset();home()}}
 }
 back.onclick=home;
