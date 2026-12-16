@@ -19,7 +19,16 @@ footer{border-block:1px dashed #997552;background:#fff8e69c;padding:9px 14px;jus
 @media(max-width:720px){#trailK{display:grid;grid-template-columns:1fr auto;gap:3px 9px;padding:8px 3px;font-size:13px}#kNum{font-size:15px}#story{grid-row:2}#findK{grid-area:1/2/3/3;min-height:39px}#cards{margin:9px 0}}
 @media(min-width:721px){main{width:min(92%,1060px,104vh)}#cards{margin:10px 0}header{margin:5px 0 10px}}
 @media(min-width:721px) and (max-height:760px){main{width:min(93%,99vh)}#trailK{font-size:12px;padding:4px}#trailK b{font-size:14px}#qr{width:69px}}
+#previewPanel[hidden]{display:none!important}
+#previewPanel{margin:9px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#fff8e6;border:1px dashed #b79770;border-radius:5px;color:#674331;font-size:13px}
+#previewPanel b{font:700 13px system-ui;color:#984732}
+#previewPanel button{margin-left:auto;background:#365c46;color:#fff9e9}
+#previewPanel a{padding:7px 12px}
+#previewPanel button:disabled{opacity:.55;cursor:wait}
+.fireworkDot{position:absolute;pointer-events:none;z-index:3;box-shadow:0 0 7px currentColor}
+@media(max-width:720px){#previewPanel{font-size:12px;gap:6px}#previewPanel b{flex:1 1 100%}#previewPanel button{margin-left:0;min-height:38px}}
 </style><main><nav><a href="../">← Heritage Arcade</a><span id=state role=status>Connecting…</span><button id=light title="Change time of day">Auto</button><button id=full>Full screen</button></nav>
+<div id="previewPanel" hidden><b>FIREWORKS PREVIEW</b><span>Only on this screen · Live totals unchanged</span><button id="replayFireworks">Replay fireworks</button><a href="../?v=fireworks16">Back to Arcade</a></div>
 <header><div><small>Zone 2 · George Town, Penang</small><h1>Our George Town</h1></div><aside><b id=count>—</b><span>Shared wins</span></aside></header>
 <div id=scene><div id=pan tabindex=0 aria-label="George Town panorama"><svg id=town viewBox="0 0 1200 540" role=img aria-label="Illustrated George Town waterfront with shophouses, street traffic and lanterns"></svg><button id=kopi hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80" aria-hidden="true"><g stroke="#4b2d23" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke-width="11"/><path d="M52 69Q83 75 78 54Q75 45 82 41" fill="none" stroke="#e68a38" stroke-width="6"/><path d="M21 70Q16 50 32 34H50Q71 52 62 71Z" fill="#e78b39"/><path d="M25 68Q23 43 37 45Q52 44 52 69" fill="#fff4d6" stroke="none"/><path d="M18 70q2-8 11-4l3 6H19Zm22 2q-1-11 10-6l3 6Z" fill="#fff4d6"/><path d="M13 28L15 6l16 10q8-3 14 0L60 6l2 22q6 24-25 24T13 28Z" fill="#f3a14b"/><path d="M27 35q10-14 20 0l7 9q-18 10-33-1Z" fill="#fff4d6" stroke="none"/><path d="M31 17l2 5m6-6v6m7-4-2 5" stroke="#ad502c"/><path d="M25 29v4m24-4v4M35 37h4l-2 2zm2 2q-3 6-7 2m7-2q2 6 7 2M20 37L5 34m14 8L6 44m50-7 15-3m-15 8 13 2" fill="none" stroke-width="2.4"/><path d="M24 51q13 7 28-1l1 5q-13 7-29 1Z" fill="#306e5b" stroke-width="2"/><circle cx="37" cy="57" r="4" fill="#fbd26a" stroke-width="2"/></g></svg></button></div><div id=flash></div></div>
 <div id=trailK><b id=kNum>Kopi’s trail</b><span id=story aria-live=polite></span><button id=findK>Hint</button></div>
@@ -114,6 +123,50 @@ ring.animate([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(1.7)
 }
 }
 function panWidth(){return $('town').getBoundingClientRect().width}
+let fireTimer,fireSerial=0
+function playFireworks(preview=false){
+ const replay=$('replayFireworks'),serial=++fireSerial
+ clearTimeout(fireTimer)
+ $('scene').querySelectorAll('.fireworkDot').forEach(dot=>{dot.getAnimations().forEach(a=>a.cancel());dot.remove()})
+ $('flash').textContent=preview?'Preview · George Town lights up together!':'George Town lights up together!'
+ replay.disabled=true
+ const duration=7500
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ for(let j=0;j<9;j++)for(let i=0;i<24;i++){
+  const dot=document.createElement('div'),a=i*Math.PI/12,color=['#ffe991','#ff916d','#87ffe7'][j%3]
+  dot.className='fireworkDot'
+  dot.setAttribute('aria-hidden','true')
+  dot.style.cssText=`left:${22+j*23%57}%;top:${21+j*13%36}%;width:6px;height:6px;border-radius:100%;background:${color};color:${color}`
+  $('scene').append(dot)
+  const radius=Math.min(100,$('scene').clientWidth*.155)
+  const anim=dot.animate([{opacity:0},{opacity:1,offset:.12},{transform:`translate(${radius*Math.cos(a)}px,${radius*Math.sin(a)+radius*.35}px)`,opacity:0}],{duration:1600,delay:j*620,fill:'both'})
+  anim.onfinish=()=>dot.remove()
+ }
+ fireTimer=setTimeout(()=>{if(serial!==fireSerial)return;$('flash').textContent='';replay.disabled=false},duration)
+}
+async function enableFireworksPreview(){
+ if(location.hash!=='#fireworks-preview')return
+ try{
+  const verified=async()=>{
+   const session=JSON.parse(sessionStorage.getItem('heritage.admin.tab.v1')||'null')
+   if(!session?.access||session.until<=Date.now())return false
+   const r=await fetch(CLOUD_URL+'/rest/v1/bingo_admins?select=user_id&limit=1',{headers:{apikey:CLOUD_KEY,Authorization:'Bearer '+session.access},cache:'no-store',signal:AbortSignal.timeout(9000)})
+   if(!r.ok)return false
+   const rows=await r.json();return Array.isArray(rows)&&rows.length>0
+  }
+  if(!await verified())return
+  $('previewPanel').hidden=false
+  $('replayFireworks').onclick=async()=>{
+   $('replayFireworks').disabled=true
+   try{if(await verified())playFireworks(true);else $('previewPanel').hidden=true}
+   catch{$('previewPanel').hidden=true}
+   finally{if(!$('flash').textContent)$('replayFireworks').disabled=false}
+  }
+  await new Promise(resolve=>{const wait=setInterval(()=>{if(latest||$('state').textContent.startsWith('Offline')){clearInterval(wait);resolve()}},100);setTimeout(()=>{clearInterval(wait);resolve()},11000)})
+  playFireworks(true)
+ }catch{}
+ finally{history.replaceState(null,'',location.pathname+location.search)}
+}
 function start(){
 let old,busy=false
 $('light').onclick=()=>{mode=mode===-1?(period()+1)%4:(mode===autoPhase()?-1:(mode+1)%4);if(latest)draw(latest)}
@@ -142,15 +195,7 @@ if(old&&sum(v)>sum(old)){
 locate(v.findIndex((a,i)=>a>old[i]))
 $('msg').textContent=v.map((a,i)=>a>old[i]?['Puzzle','Traffic','Spot','Bingo'][i]+' +'+(a-old[i]):'').filter(Boolean).join(' · ')+'  ✦  Thank you, players!'
 if(Math.floor(sum(v)/20)>Math.floor(sum(old)/20)){
-$('flash').textContent='George Town lights up together!'
-setTimeout(()=>$('flash').textContent='',7500)
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-for(let j=0;j<9;j++)for(let i=0;i<24;i++){
-let dot=document.createElement('div'),a=i*Math.PI/12
-dot.style.cssText=`position:absolute;left:${22+j*23%57}%;top:${21+j*13%36}%;width:6px;height:6px;border-radius:100%;background:${['#ffe991','#ff916d','#87ffe7'][j%3]}`
-$('scene').append(dot)
-dot.animate([{opacity:0},{opacity:1,offset:.12},{transform:`translate(${100*Math.cos(a)}px,${100*Math.sin(a)+35}px)`,opacity:0}],{duration:1600,delay:j*620,fill:'both'}).onfinish=()=>dot.remove()
-}
+ playFireworks(false)
 }
 }
 old=v
@@ -276,4 +321,4 @@ window.addEventListener('pageshow',()=>{if(!locked){read();showTrail()}})
 window.addEventListener('storage',e=>{if(!locked&&(e.key===trailKey||e.key==='penang.arcade.v1')){if(e.key===trailKey&&!e.newValue){replaying=false;$('editionK')?.remove();$('giftK').close()}read();showTrail()}})
 if(location.hash==='#kopi'&&progress===3)ticket()
 }
-start();trail()</script></html>
+start();trail();enableFireworksPreview()</script></html>
